@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750">
+  <rect width="1200" height="750" fill="#181A1B"/>
+  <rect x="115" y="90" width="970" height="570" rx="12" fill="#202224" stroke="#313437" stroke-width="1.5"/>
+  <line x1="115" y1="152" x2="1085" y2="152" stroke="#2D3033" stroke-width="1.5"/>
+  <text x="155" y="127" font-family="ui-monospace, monospace" font-size="13" fill="#9DA3A8">EXPRESS 5 · POSTGRESQL · REST SCHEMA</text>
+  <text x="1045" y="127" font-family="ui-monospace, monospace" font-size="13" fill="#8FB39B" text-anchor="end">200 OK · 18ms</text>
+  <!-- Endpoint list left -->
+  <g font-family="ui-monospace, monospace" font-size="14">
+    <rect x="155" y="195" width="380" height="52" rx="6" fill="#282B2E" stroke="#3B3F44"/>
+    <text x="175" y="226" fill="#8FB39B">GET</text>
+    <text x="230" y="226" fill="#ECEEF0">/api/v1/resources</text>
+    <rect x="155" y="265" width="380" height="52" rx="6" fill="#222528" stroke="#2E3135"/>
+    <text x="175" y="296" fill="#D4B483">POST</text>
+    <text x="230" y="296" fill="#B6BCC2">/api/v1/auth/token</text>
+    <rect x="155" y="335" width="380" height="52" rx="6" fill="#222528" stroke="#2E3135"/>
+    <text x="175" y="366" fill="#9CB3C9">PATCH</text>
+    <text x="230" y="366" fill="#B6BCC2">/api/v1/records/:id</text>
+    <rect x="155" y="405" width="380" height="52" rx="6" fill="#222528" stroke="#2E3135"/>
+    <text x="175" y="436" fill="#C98F8F">DELETE</text>
+    <text x="230" y="436" fill="#B6BCC2">/api/v1/sessions/:id</text>
+  </g>
+  <!-- JSON payload right -->
+  <rect x="575" y="195" width="470" height="410" rx="8" fill="#17191A" stroke="#2D3033"/>
+  <g font-family="ui-monospace, monospace" font-size="15" fill="#D8DCE0">
+    <text x="610" y="245" fill="#7D858C">{</text>
+    <text x="635" y="280"><tspan fill="#9CB3C9">"status"</tspan>: <tspan fill="#8FB39B">"ok"</tspan>,</text>
+    <text x="635" y="315"><tspan fill="#9CB3C9">"engine"</tspan>: <tspan fill="#8FB39B">"postgresql-16"</tspan>,</text>
+    <text x="635" y="350"><tspan fill="#9CB3C9">"runtime"</tspan>: <tspan fill="#8FB39B">"node-express-5"</tspan>,</text>
+    <text x="635" y="385"><tspan fill="#9CB3C9">"pagination"</tspan>: {</text>
+    <text x="665" y="420"><tspan fill="#9CB3C9">"limit"</tspan>: <tspan fill="#D4B483">25</tspan>,</text>
+    <text x="665" y="455"><tspan fill="#9CB3C9">"cursor"</tspan>: <tspan fill="#8FB39B">"c_94f2a"</tspan></text>
+    <text x="635" y="490">},</text>
+    <text x="635" y="525"><tspan fill="#9CB3C9">"validated"</tspan>: <tspan fill="#D4B483">true</tspan></text>
+    <text x="610" y="560" fill="#7D858C">}</text>
+  </g>
+</svg>

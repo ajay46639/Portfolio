@@ -1,0 +1,562 @@
+/* ==========================================================================
+   EASY PERSONALIZATION — EDIT YOUR DETAILS HERE
+   Replace images in the `assets/` folder with the exact same filenames:
+     - assets/logo.png      (your brand logo)
+     - assets/favicon.png   (browser tab icon)
+     - assets/profile.jpg   (your studio portrait)
+     - assets/resume.pdf    (your resume PDF)
+     - assets/projects/...  (your project screenshots)
+   ========================================================================== */
+const SITE_CONFIG = {
+  brandName: "APCREATIONZ",
+  fullName: "Ajay Prajapati",
+  eyebrow: "AJAY PRAJAPATI · FULL-STACK & MOBILE BUILDER",
+  bio: "Building fast web platforms, 3D geometry simulators, and synchronized local-network apps — crafted with clean architecture and tactile motion.",
+  locationLine: "Based in Indore, India · B.Tech CSE (Data Science)",
+  resumeUrl: "assets/resume.pdf",
+  formspreeUrl: "https://formspree.io/f/xzdwkqvg",
+  socials: {
+    github: "https://github.com/ajay46639",
+    linkedin: "https://www.linkedin.com/in/ajay-prajapati-46639hp369",
+    instagram: "https://www.instagram.com/justajayh/",
+    email: "mailto:ajay259prajapati@gmail.com"
+  }
+};
+
+/* ==========================================================================
+   APCREATIONZ — Final Interactive Engine
+   Features: Logo Reveal Preloader + Launch Sound, Light/Dark (Light default),
+   Direct Mute, Default System Cursor (Themed optional in Settings),
+   Live Project Search + Filters, Spotlight Hover, Magnetic Buttons,
+   Jumping-Letter Musical Footer Wordmark, and Formspree AJAX Contact.
+   ========================================================================== */
+
+const PROJECTS = [
+  {
+    "id": "01",
+    "title": "QuickDrop Bucket",
+    "category": "Web",
+    "year": "2026",
+    "stack": "Next.js 15 \u00b7 TypeScript \u00b7 Supabase",
+    "summary": "Ephemeral file-sharing and shared clipboard with QR buckets, per-bucket PINs, and daily auto-expiry.",
+    "image": "assets/projects/quickdrop.svg",
+    "liveUrl": "https://quickdrop-bucket.vercel.app",
+    "repoUrl": "https://github.com/ajay46639/quickdrop-bucket"
+  },
+  {
+    "id": "02",
+    "title": "EngiView 3D",
+    "category": "Web",
+    "year": "2026",
+    "stack": "React 18 \u00b7 Three.js \u00b7 TypeScript",
+    "summary": "Interactive 3D & orthographic engineering graphics projection simulator following BIS SP:46 conventions.",
+    "image": "assets/projects/engiview.svg",
+    "liveUrl": "https://eg-simulator.vercel.app",
+    "repoUrl": "https://github.com/ajay46639/EG-simulator"
+  },
+  {
+    "id": "03",
+    "title": "SyncWave",
+    "category": "Systems",
+    "year": "2026",
+    "stack": "Python \u00b7 FastAPI \u00b7 WebSockets",
+    "summary": "Local-network multi-device synchronized audio player with master controller and sub-second resync.",
+    "image": "assets/projects/syncwave.svg",
+    "liveUrl": "https://github.com/ajay46639/syncwave",
+    "repoUrl": "https://github.com/ajay46639/syncwave"
+  },
+  {
+    "id": "04",
+    "title": "Dots & Boxes LAN",
+    "category": "Mobile",
+    "year": "2026",
+    "stack": "Kotlin \u00b7 Ktor \u00b7 FastAPI \u00b7 WebSockets",
+    "summary": "Local Wi-Fi multiplayer strategy game with authoritative turn timers and standalone Android APK host.",
+    "image": "assets/projects/dotsboxes.svg",
+    "liveUrl": "https://github.com/ajay46639/dots-and-boxes-apk",
+    "repoUrl": "https://github.com/ajay46639/dots-and-boxes-apk"
+  },
+  {
+    "id": "05",
+    "title": "PhotoVault",
+    "category": "Mobile",
+    "year": "2026",
+    "stack": "Kotlin \u00b7 Jetpack Compose \u00b7 Drive API",
+    "summary": "Android gallery and deduplicated backup manager consolidating media across multiple Google Drive accounts.",
+    "image": "assets/projects/photovault.svg",
+    "liveUrl": "https://github.com/ajay46639/photovault",
+    "repoUrl": "https://github.com/ajay46639/photovault"
+  },
+  {
+    "id": "06",
+    "title": "Core REST Engine",
+    "category": "Systems",
+    "year": "2026",
+    "stack": "Node.js \u00b7 Express 5 \u00b7 PostgreSQL",
+    "summary": "Structured full-stack REST API with relational schema migrations, token auth, and query validation.",
+    "image": "assets/projects/restapi.svg",
+    "liveUrl": "https://github.com/ajay46639",
+    "repoUrl": "https://github.com/ajay46639"
+  }
+];
+
+const ICONS = {
+  sun: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>',
+  moon: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+  soundOn: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+  soundOff: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>',
+  arrow: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11.5L11.5 4.5M5.5 4.5H11.5V10.5"/></svg>',
+  github: '<svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0.5a7.5 7.5 0 0 0-2.37 14.62c.38.07.52-.16.52-.36v-1.28c-2.1.46-2.54-1.01-2.54-1.01-.34-.88-.84-1.11-.84-1.11-.69-.47.05-.46.05-.46.76.05 1.16.78 1.16.78.68 1.16 1.78.82 2.21.63.07-.49.26-.82.48-1.01-1.68-.19-3.44-.84-3.44-3.73 0-.82.3-1.5.78-2.02-.08-.19-.34-.96.07-2 0 0 .64-.2 2.09.78a7.2 7.2 0 0 1 3.8 0c1.45-.98 2.09-.78 2.09-.78.41 1.04.15 1.81.07 2 .49.52.78 1.2.78 2.02 0 2.9-1.77 3.54-3.45 3.72.27.23.51.69.51 1.39v2.06c0 .2.14.44.52.36A7.5 7.5 0 0 0 8 0.5Z"/></svg>'
+};
+
+/* ==========================================================================
+   Web Audio Synthesizer (Launch Chord + Tactile Clicks + Musical Notes)
+   ========================================================================== */
+const SoundFX = (() => {
+  let ctx = null;
+  let enabled = localStorage.getItem('ap_final_sound') !== 'off';
+  let launchPlayed = false;
+
+  function ensure() {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') return ctx.resume();
+    return Promise.resolve();
+  }
+
+  // Warm flagship startup chord (C major 9 arpeggio)
+  function playLaunch() {
+    if (!enabled || launchPlayed) return;
+    try {
+      ensure().then(() => {
+        if (!ctx || ctx.state !== 'running') return;
+        launchPlayed = true;
+        const freqs = [261.63, 329.63, 392.0, 493.88, 587.33];
+        freqs.forEach((f, idx) => {
+          const now = ctx.currentTime + idx * 0.055;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.042, now + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.75);
+        });
+      }).catch(() => {});
+    } catch {}
+  }
+
+  function play(type = 'click', pitchIndex = 0) {
+    if (!enabled) return;
+    try {
+      ensure();
+      if (!ctx || ctx.state !== 'running') return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      if (type === 'note') {
+        const scale = [392.0, 440.0, 493.88, 523.25, 587.33, 659.25, 783.99, 880.0];
+        const f = scale[pitchIndex % scale.length];
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, now);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      } else if (type === 'hover') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(540, now);
+        osc.frequency.exponentialRampToValueAtTime(740, now + 0.04);
+        gain.gain.setValueAtTime(0.024, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+        osc.start(now);
+        osc.stop(now + 0.055);
+      } else if (type === 'success') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
+        gain.gain.setValueAtTime(0.055, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } else {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(150, now + 0.045);
+        gain.gain.setValueAtTime(0.045, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+        osc.start(now);
+        osc.stop(now + 0.06);
+      }
+    } catch {}
+  }
+
+  return {
+    play,
+    playLaunch,
+    isEnabled: () => enabled,
+    setEnabled: (val) => {
+      enabled = Boolean(val);
+      localStorage.setItem('ap_final_sound', enabled ? 'on' : 'off');
+      if (enabled) play('success');
+    },
+    replayLaunch: () => { launchPlayed = false; playLaunch(); }
+  };
+})();
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Apply SITE_CONFIG automatically so editing one object updates the whole site
+  const setTxt = (sel, val) => { const el = document.querySelector(sel); if (el && val) el.textContent = val; };
+  const setHref = (sel, val) => { const el = document.querySelector(sel); if (el && val) el.href = val; };
+  setTxt('.brand-text', SITE_CONFIG.brandName);
+  setTxt('.hero-eyebrow span:last-child', SITE_CONFIG.eyebrow);
+  setTxt('.hero-sub', SITE_CONFIG.bio);
+  setTxt('.hero-footnote', SITE_CONFIG.locationLine);
+  document.querySelectorAll('a[href="assets/resume.pdf"]').forEach(a => a.href = SITE_CONFIG.resumeUrl);
+  const cForm = document.getElementById('contactForm');
+  if (cForm) cForm.action = SITE_CONFIG.formspreeUrl;
+  setHref('a[aria-label="GitHub"]', SITE_CONFIG.socials.github);
+  setHref('a[aria-label="LinkedIn"]', SITE_CONFIG.socials.linkedin);
+  setHref('a[aria-label="Instagram"]', SITE_CONFIG.socials.instagram);
+  setHref('a[aria-label="Email"]', SITE_CONFIG.socials.email);
+
+  /* ------------------------------------------------------------------------
+     1. Preloader Curtain & Startup Sound
+     ------------------------------------------------------------------------ */
+  const preloader = document.getElementById('preloader');
+  SoundFX.playLaunch();
+  // Browser autoplay policy fallback: play launch chord on first gesture if blocked
+  const firstGesture = () => {
+    SoundFX.playLaunch();
+    window.removeEventListener('pointerdown', firstGesture);
+    window.removeEventListener('keydown', firstGesture);
+  };
+  window.addEventListener('pointerdown', firstGesture, { passive: true });
+  window.addEventListener('keydown', firstGesture, { passive: true });
+
+  setTimeout(() => {
+    if (preloader) preloader.classList.add('is-done');
+    document.body.classList.add('site-ready');
+  }, 1250);
+
+  document.getElementById('brandHome')?.addEventListener('click', () => {
+    SoundFX.replayLaunch();
+  });
+
+  /* ------------------------------------------------------------------------
+     2. Theme (Light Default / Dark), Direct Mute, & Cursor (Default / Themed)
+     ------------------------------------------------------------------------ */
+  const themeToggle = document.getElementById('themeToggle');
+  const themeIconSlot = document.getElementById('themeIconSlot');
+  const soundToggle = document.getElementById('soundToggle');
+  const soundIconSlot = document.getElementById('soundIconSlot');
+  const settingsToggle = document.getElementById('settingsToggle');
+  const settingsPanel = document.getElementById('settingsPanel');
+
+  function applyTheme(mode) {
+    const t = mode === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+    localStorage.setItem('ap_final_theme', t);
+    themeIconSlot.innerHTML = t === 'dark' ? ICONS.sun : ICONS.moon;
+    document.querySelectorAll('[data-theme-choice]').forEach(b => {
+      b.classList.toggle('active', b.dataset.themeChoice === t);
+    });
+  }
+
+  function applyCursor(mode) {
+    const c = mode === 'themed' ? 'themed' : 'default';
+    localStorage.setItem('ap_final_cursor', c);
+    document.body.classList.toggle('themed-cursor', c === 'themed');
+    document.querySelectorAll('[data-cursor-choice]').forEach(b => {
+      b.classList.toggle('active', b.dataset.cursorChoice === c);
+    });
+  }
+
+  function syncSoundUI() {
+    const on = SoundFX.isEnabled();
+    soundIconSlot.innerHTML = on ? ICONS.soundOn : ICONS.soundOff;
+    soundToggle.classList.toggle('is-active', on);
+    soundToggle.title = on ? 'Sound FX: On (click to mute)' : 'Sound FX: Muted (click to unmute)';
+    document.querySelectorAll('[data-sound-choice]').forEach(b => {
+      b.classList.toggle('active', b.dataset.soundChoice === (on ? 'on' : 'off'));
+    });
+  }
+
+  applyTheme(localStorage.getItem('ap_final_theme') || 'light');
+  applyCursor(localStorage.getItem('ap_final_cursor') || 'default');
+  syncSoundUI();
+
+  themeToggle.addEventListener('click', () => {
+    SoundFX.play('click');
+    const cur = document.documentElement.getAttribute('data-theme');
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+  });
+
+  soundToggle.addEventListener('click', () => {
+    SoundFX.setEnabled(!SoundFX.isEnabled());
+    syncSoundUI();
+  });
+
+  settingsToggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    SoundFX.play('click');
+    const open = settingsPanel.classList.toggle('open');
+    settingsToggle.setAttribute('aria-expanded', String(open));
+  });
+  settingsPanel.addEventListener('click', e => e.stopPropagation());
+  document.addEventListener('click', () => {
+    settingsPanel.classList.remove('open');
+    settingsToggle.setAttribute('aria-expanded', 'false');
+  });
+
+  document.querySelectorAll('[data-theme-choice]').forEach(b => b.addEventListener('click', () => {
+    SoundFX.play('click');
+    applyTheme(b.dataset.themeChoice);
+  }));
+  document.querySelectorAll('[data-cursor-choice]').forEach(b => b.addEventListener('click', () => {
+    SoundFX.play('click');
+    applyCursor(b.dataset.cursorChoice);
+  }));
+  document.querySelectorAll('[data-sound-choice]').forEach(b => b.addEventListener('click', () => {
+    SoundFX.setEnabled(b.dataset.soundChoice === 'on');
+    syncSoundUI();
+  }));
+
+  /* ------------------------------------------------------------------------
+     3. Optional Smooth Themed Cursor + Hero Portrait Subtle Parallax
+     ------------------------------------------------------------------------ */
+  const dot = document.getElementById('cursorDot');
+  const ring = document.getElementById('cursorRing');
+  const heroImg = document.querySelector('.hero-portrait-img');
+  let mx = -100, my = -100, rx = -100, ry = -100;
+
+  window.addEventListener('mousemove', (e) => {
+    mx = e.clientX;
+    my = e.clientY;
+    dot.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
+
+    if (heroImg && window.innerWidth > 860 && window.scrollY < 700) {
+      const px = (e.clientX / window.innerWidth - 0.5) * -14;
+      const py = (e.clientY / window.innerHeight - 0.5) * -10;
+      heroImg.style.transform = `scale(1.06) translate3d(${px}px, ${py}px, 0)`;
+    }
+  }, { passive: true });
+
+  (function tickCursor() {
+    rx += (mx - rx) * 0.16;
+    ry += (my - ry) * 0.16;
+    ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+    requestAnimationFrame(tickCursor);
+  })();
+
+  document.addEventListener('mouseover', (e) => {
+    const hit = e.target.closest('a, button, input, textarea, .spot-card, .jump-char');
+    ring.classList.toggle('is-hover', Boolean(hit));
+  });
+
+  /* ------------------------------------------------------------------------
+     4. Magnetic Hover Effect on Buttons & Social Tiles
+     ------------------------------------------------------------------------ */
+  document.querySelectorAll('.magnetic').forEach(el => {
+    el.addEventListener('mousemove', (e) => {
+      if (window.innerWidth < 860) return;
+      const r = el.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width / 2)) * 0.18;
+      const dy = (e.clientY - (r.top + r.height / 2)) * 0.22;
+      el.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+    });
+    el.addEventListener('mouseleave', () => {
+      el.style.transform = '';
+    });
+    el.addEventListener('mouseenter', () => SoundFX.play('hover'));
+  });
+
+  /* ------------------------------------------------------------------------
+     5. Projects Showcase: Live Keyword Search + Category Filters + Spotlight
+     ------------------------------------------------------------------------ */
+  const grid = document.getElementById('projectsGrid');
+  const searchInput = document.getElementById('projectSearch');
+  const clearBtn = document.getElementById('clearSearch');
+  const searchMeta = document.getElementById('searchMeta');
+  let activeCategory = 'All';
+
+  function renderProjects() {
+    const q = searchInput.value.trim().toLowerCase();
+    clearBtn.classList.toggle('show', q.length > 0);
+
+    const filtered = PROJECTS.filter(p => {
+      const catOk = activeCategory === 'All' || p.category === activeCategory;
+      const qOk = !q || `${p.title} ${p.category} ${p.stack} ${p.summary} ${p.year}`.toLowerCase().includes(q);
+      return catOk && qOk;
+    });
+
+    searchMeta.textContent = q
+      ? `Showing ${filtered.length} of ${PROJECTS.length} matching "${searchInput.value.trim()}"`
+      : `Showing ${filtered.length} project${filtered.length === 1 ? '' : 's'}`;
+
+    grid.innerHTML = '';
+    if (!filtered.length) {
+      grid.innerHTML = '<div class="empty-state">No projects matched your search. Try keywords like <strong>React</strong>, <strong>Kotlin</strong>, <strong>FastAPI</strong>, or clear the filter.</div>';
+      return;
+    }
+
+    filtered.forEach((p, idx) => {
+      const card = document.createElement('article');
+      card.className = 'spot-card';
+      card.style.animationDelay = `${idx * 55}ms`;
+      card.innerHTML = `
+        <div class="spot-img">
+          <img src="${p.image}" alt="${p.title}" loading="lazy" />
+          <span class="spot-badge">${p.id} · ${p.category}</span>
+        </div>
+        <div class="spot-body">
+          <div>
+            <h3>${p.title}</h3>
+            <p>${p.summary}</p>
+            <div class="spot-stack">${p.stack}</div>
+          </div>
+          <div class="spot-links">
+            <a class="live" href="${p.liveUrl}" target="_blank" rel="noopener noreferrer">Live ${ICONS.arrow}</a>
+            <a href="${p.repoUrl}" target="_blank" rel="noopener noreferrer">${ICONS.github} GitHub</a>
+          </div>
+        </div>
+      `;
+      card.addEventListener('mousemove', (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        card.style.setProperty('--my', `${e.clientY - r.top}px`);
+      });
+      card.addEventListener('mouseenter', () => SoundFX.play('hover'));
+      grid.appendChild(card);
+    });
+  }
+
+  searchInput.addEventListener('input', renderProjects);
+  clearBtn.addEventListener('click', () => {
+    searchInput.value = '';
+    SoundFX.play('click');
+    renderProjects();
+    searchInput.focus();
+  });
+
+  document.querySelectorAll('.filter-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      SoundFX.play('click');
+      document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeCategory = btn.dataset.cat;
+      renderProjects();
+    });
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === '/' && document.activeElement !== searchInput && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+      e.preventDefault();
+      searchInput.focus();
+      SoundFX.play('click');
+    }
+  });
+
+  renderProjects();
+
+  /* ------------------------------------------------------------------------
+     6. Deckerj-Style Jumping Letter Footer Wordmark (Musical Spring Physics)
+     ------------------------------------------------------------------------ */
+  const wordmark = document.getElementById('jumpWordmark');
+  const displayName = SITE_CONFIG.fullName;
+  const popColors = ['#B8FF2C', '#FFE600', '#70F3FF', '#FF9CEE', '#B8FF2C', '#FFD166'];
+  let noteIdx = 0;
+
+  [...displayName].forEach((ch, idx) => {
+    const span = document.createElement('span');
+    if (ch === ' ') {
+      span.className = 'jump-char is-space';
+      span.innerHTML = '&nbsp;';
+    } else {
+      span.className = 'jump-char';
+      span.textContent = ch;
+      const rot = (idx % 2 === 0 ? -7 : 7);
+      span.style.setProperty('--rot', `${rot}deg`);
+      span.style.setProperty('--pop', popColors[idx % popColors.length]);
+
+      const triggerJump = () => {
+        span.classList.add('is-jumping');
+        SoundFX.play('note', noteIdx++);
+        clearTimeout(span._t);
+        span._t = setTimeout(() => span.classList.remove('is-jumping'), 460);
+      };
+      span.addEventListener('mouseenter', triggerJump);
+      span.addEventListener('touchstart', triggerJump, { passive: true });
+    }
+    wordmark.appendChild(span);
+  });
+
+  /* ------------------------------------------------------------------------
+     7. Scroll Progress, Back-to-Top, Reveal Observer & Formspree Submit
+     ------------------------------------------------------------------------ */
+  const progressBar = document.getElementById('scrollProgress');
+  window.addEventListener('scroll', () => {
+    const total = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    progressBar.style.width = total > 0 ? `${(window.scrollY / total) * 100}%` : '0%';
+  }, { passive: true });
+
+  document.getElementById('backToTop')?.addEventListener('click', () => {
+    SoundFX.play('click');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  const revObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in-view');
+        revObs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.sr').forEach(el => revObs.observe(el));
+
+  const form = document.getElementById('contactForm');
+  const formStatus = document.getElementById('formStatus');
+  if (form && formStatus) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      SoundFX.play('click');
+      const btn = form.querySelector('button[type="submit"]');
+      const label = btn.querySelector('span');
+      const prev = label.textContent;
+      btn.disabled = true;
+      label.textContent = 'Sending...';
+      formStatus.textContent = '';
+      formStatus.className = 'form-status';
+
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Accept': 'application/json' },
+          body: new FormData(form)
+        });
+        if (res.ok) {
+          SoundFX.play('success');
+          formStatus.textContent = 'Message sent! Thanks for reaching out.';
+          formStatus.classList.add('success');
+          form.reset();
+        } else {
+          formStatus.textContent = 'Could not send right now. Please try emailing directly.';
+          formStatus.classList.add('error');
+        }
+      } catch {
+        formStatus.textContent = 'Network error. Please use the Email button instead.';
+        formStatus.classList.add('error');
+      } finally {
+        btn.disabled = false;
+        label.textContent = prev;
+      }
+    });
+  }
+});

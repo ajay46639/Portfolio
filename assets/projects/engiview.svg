@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750">
+  <rect width="1200" height="750" fill="#EAEAE5"/>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#DFDFD8" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="750" fill="url(#grid)"/>
+  <line x1="90" y1="390" x2="640" y2="390" stroke="#1A1A18" stroke-width="2.5"/>
+  <text x="95" y="378" font-family="ui-monospace, monospace" font-size="14" fill="#1A1A18">X</text>
+  <text x="625" y="378" font-family="ui-monospace, monospace" font-size="14" fill="#1A1A18">Y</text>
+  <text x="115" y="355" font-family="ui-monospace, monospace" font-size="12" fill="#6F6F68">VP (FRONT VIEW)</text>
+  <text x="115" y="418" font-family="ui-monospace, monospace" font-size="12" fill="#6F6F68">HP (TOP VIEW)</text>
+  <!-- Orthographic projections -->
+  <polygon points="240,175 490,175 490,335 240,335" fill="#FFFFFF" fill-opacity="0.7" stroke="#1A1A18" stroke-width="2.5"/>
+  <line x1="240" y1="175" x2="490" y2="335" stroke="#8C8C84" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <line x1="365" y1="175" x2="365" y2="335" stroke="#1A1A18" stroke-width="1.5"/>
+  <polygon points="240,455 490,455 440,595 290,595" fill="#FFFFFF" fill-opacity="0.7" stroke="#1A1A18" stroke-width="2.5"/>
+  <line x1="240" y1="335" x2="240" y2="455" stroke="#9A9A90" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <line x1="490" y1="335" x2="490" y2="455" stroke="#9A9A90" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <line x1="365" y1="335" x2="365" y2="595" stroke="#9A9A90" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <!-- 3D Isometric solid on right -->
+  <rect x="690" y="95" width="420" height="560" rx="10" fill="#181918"/>
+  <text x="725" y="138" font-family="ui-monospace, monospace" font-size="12" fill="#9E9E96" letter-spacing="2">3D ISOMETRIC VIEW · BIS SP:46</text>
+  <g transform="translate(900,395)" stroke-linejoin="round">
+    <polygon points="0,-135 125,-65 0,5 -125,-65" fill="#2A2C2A" stroke="#F0EFEA" stroke-width="2.2"/>
+    <polygon points="-125,-65 0,5 0,145 -125,75" fill="#202220" stroke="#F0EFEA" stroke-width="2.2"/>
+    <polygon points="125,-65 0,5 0,145 125,75" fill="#323532" stroke="#F0EFEA" stroke-width="2.2"/>
+    <line x1="0" y1="-135" x2="0" y2="5" stroke="#7A7D78" stroke-width="1.2" stroke-dasharray="5 5"/>
+    <line x1="-125" y1="75" x2="125" y2="-65" stroke="#7A7D78" stroke-width="1.2" stroke-dasharray="5 5"/>
+    <circle cx="0" cy="-135" r="4" fill="#D2B48C"/>
+    <circle cx="125" cy="-65" r="4" fill="#D2B48C"/>
+    <circle cx="-125" cy="-65" r="4" fill="#D2B48C"/>
+    <circle cx="0" cy="5" r="4" fill="#D2B48C"/>
+  </g>
+  <text x="725" y="618" font-family="ui-monospace, monospace" font-size="12" fill="#8C8C84">θ = 30.0°   φ = 45.0°   1ST ANGLE</text>
+</svg>
