@@ -234,6 +234,43 @@ const SoundFX = (() => {
   function play(type = 'click', pitchIndex = 0) {
     if (!enabled) return;
     try {
+      if (type === 'send') {
+        ensure().then(() => {
+          if (!enabled || !ctx || ctx.state !== 'running') return;
+          const now = ctx.currentTime;
+          // Crisp airy pop followed by a clean 4-note ascending chime
+          const pop = ctx.createOscillator();
+          const popGain = ctx.createGain();
+          pop.type = 'sine';
+          pop.frequency.setValueAtTime(420, now);
+          pop.frequency.exponentialRampToValueAtTime(880, now + 0.065);
+          popGain.gain.setValueAtTime(0.0001, now);
+          popGain.gain.linearRampToValueAtTime(0.045, now + 0.012);
+          popGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
+          pop.connect(popGain);
+          popGain.connect(ctx.destination);
+          pop.start(now);
+          pop.stop(now + 0.09);
+
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const t = now + 0.04 + idx * 0.065;
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = 'sine';
+            o.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(idx === notes.length - 1 ? 0.048 : 0.056, t + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.44);
+            o.connect(g);
+            g.connect(ctx.destination);
+            o.start(t);
+            o.stop(t + 0.46);
+          });
+        }).catch(() => { });
+        return;
+      }
+
       ensure();
       if (!ctx || ctx.state !== 'running') return;
       const now = ctx.currentTime;
@@ -710,6 +747,74 @@ document.addEventListener('DOMContentLoaded', () => {
   }, { threshold: 0.1 });
   document.querySelectorAll('.sr').forEach(el => revObs.observe(el));
 
+  function celebrateSend(btn, card) {
+    if (btn) {
+      btn.classList.add('is-sent');
+      clearTimeout(btn._sentTimer);
+      btn._sentTimer = setTimeout(() => {
+        btn.classList.remove('is-sent');
+      }, 2400);
+    }
+    if (card) {
+      card.classList.add('is-celebrating');
+      clearTimeout(card._celTimer);
+      card._celTimer = setTimeout(() => card.classList.remove('is-celebrating'), 1400);
+    }
+    if (!card) return;
+
+    card.querySelector('.contact-celebration')?.remove();
+    const layer = document.createElement('div');
+    layer.className = 'contact-celebration';
+    layer.setAttribute('aria-hidden', 'true');
+
+    // Falling colorful wrappers across the Get in Touch card
+    const fallDist = Math.max(420, card.offsetHeight + 36);
+    const colors = ['#0066FF', '#7C3AED', '#16A34A', '#38BDF8', '#FFD166', '#F43F5E'];
+    for (let i = 0; i < 28; i++) {
+      const wrap = document.createElement('span');
+      wrap.className = 'confetti-wrapper';
+      wrap.style.setProperty('--x', `${4 + Math.random() * 92}%`);
+      wrap.style.setProperty('--w', `${7 + Math.round(Math.random() * 5)}px`);
+      wrap.style.setProperty('--h', `${11 + Math.round(Math.random() * 7)}px`);
+      wrap.style.setProperty('--c', colors[i % colors.length]);
+      wrap.style.setProperty('--sway', `${Math.round((Math.random() - 0.5) * 60)}px`);
+      wrap.style.setProperty('--fall', `${fallDist}px`);
+      wrap.style.setProperty('--rot1', `${Math.round((Math.random() - 0.5) * 320)}deg`);
+      wrap.style.setProperty('--rot2', `${Math.round((Math.random() - 0.5) * 620)}deg`);
+      wrap.style.setProperty('--dur', `${1450 + Math.round(Math.random() * 750)}ms`);
+      wrap.style.setProperty('--delay', `${Math.round(Math.random() * 380)}ms`);
+      layer.appendChild(wrap);
+    }
+
+    // Popping celebration emojis inside the Get in Touch section
+    const emojis = ['🎉', '🎊', '🥳', '🎉', '🥳', '🎊', '✨', '🎉', '🎊', '🥳'];
+    const cardRect = card.getBoundingClientRect();
+    const btnRect = btn ? btn.getBoundingClientRect() : null;
+    const basePctX = btnRect && cardRect.width > 0
+      ? ((btnRect.left + btnRect.width / 2 - cardRect.left) / cardRect.width) * 100
+      : 66;
+    const basePctY = btnRect && cardRect.height > 0
+      ? ((btnRect.top + btnRect.height / 2 - cardRect.top) / cardRect.height) * 100
+      : 78;
+
+    emojis.forEach((em, idx) => {
+      const el = document.createElement('span');
+      el.className = 'pop-emoji';
+      el.textContent = em;
+      el.style.setProperty('--x', `${Math.min(92, Math.max(10, basePctX + (Math.random() - 0.5) * 36)).toFixed(1)}%`);
+      el.style.setProperty('--y', `${Math.min(88, Math.max(25, basePctY + (Math.random() - 0.5) * 18)).toFixed(1)}%`);
+      el.style.setProperty('--dx', `${Math.round((Math.random() - 0.5) * 90)}px`);
+      el.style.setProperty('--tilt', `${Math.round((Math.random() - 0.5) * 28)}deg`);
+      el.style.setProperty('--size', `${19 + Math.round(Math.random() * 9)}px`);
+      el.style.setProperty('--dur', `${1250 + Math.round(Math.random() * 450)}ms`);
+      el.style.setProperty('--delay', `${idx * 65}ms`);
+      layer.appendChild(el);
+    });
+
+    card.appendChild(layer);
+    setTimeout(() => layer.remove(), 2600);
+  }
+
   const form = document.getElementById('contactForm');
   const formStatus = document.getElementById('formStatus');
   if (form && formStatus) {
@@ -719,6 +824,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const btn = form.querySelector('button[type="submit"]');
       const label = btn.querySelector('span');
       const prev = label.textContent;
+      let sentOk = false;
       btn.disabled = true;
       label.textContent = 'Sending...';
       formStatus.textContent = '';
@@ -731,10 +837,17 @@ document.addEventListener('DOMContentLoaded', () => {
           body: new FormData(form)
         });
         if (res.ok) {
-          SoundFX.play('success');
-          formStatus.textContent = 'Message sent! Thanks for reaching out.';
+          sentOk = true;
+          SoundFX.play('send');
+          celebrateSend(btn, form.closest('.contact-card'));
+          label.textContent = 'Sent!';
+          formStatus.textContent = '✓ Message sent! Thanks for reaching out.';
           formStatus.classList.add('success');
           form.reset();
+          clearTimeout(btn._labelTimer);
+          btn._labelTimer = setTimeout(() => {
+            label.textContent = prev;
+          }, 2400);
         } else {
           formStatus.textContent = 'Could not send right now. Please try emailing directly.';
           formStatus.classList.add('error');
@@ -744,7 +857,7 @@ document.addEventListener('DOMContentLoaded', () => {
         formStatus.classList.add('error');
       } finally {
         btn.disabled = false;
-        label.textContent = prev;
+        if (!sentOk) label.textContent = prev;
       }
     });
   }
