@@ -110,12 +110,34 @@ const ICONS = {
 };
 
 /* ==========================================================================
-   Web Audio Synthesizer (Launch Chord + Tactile Clicks + Musical Notes)
+   Audio Engine (Launch SFX + BGM Loop + UI Tactile Synth)
    ========================================================================== */
+const LAUNCH_TIMING = {
+  src: 'assets/sfx/launch-fx-3.mp3',
+  releaseMs: 1120,
+  revealMs: 1200,
+  bgmDelayMs: 450
+};
+
 const SoundFX = (() => {
   let ctx = null;
   let enabled = localStorage.getItem('ap_final_sound') !== 'off';
-  let launchPlayed = false;
+  let siteLaunched = false;
+  let launchStarted = false;
+  let bgmStarted = false;
+
+  const launchAudio = new Audio(LAUNCH_TIMING.src);
+  launchAudio.preload = 'auto';
+  launchAudio.volume = 0.30;
+
+  const bgmAudio = new Audio('assets/sfx/bgm.mp3');
+  bgmAudio.preload = 'auto';
+  bgmAudio.loop = true;
+  bgmAudio.volume = 0;
+
+  const BGM_TARGET_VOL = 0.38;
+  let bgmFadeRaf = null;
+  let bgmDelayTimer = null;
 
   function ensure() {
     if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -123,30 +145,88 @@ const SoundFX = (() => {
     return Promise.resolve();
   }
 
-  // Warm flagship startup chord (C major 9 arpeggio)
-  function playLaunch() {
-    if (!enabled || launchPlayed) return;
+  function stopAudio(audio) {
     try {
-      ensure().then(() => {
-        if (!ctx || ctx.state !== 'running') return;
-        launchPlayed = true;
-        const freqs = [261.63, 329.63, 392.0, 493.88, 587.33];
-        freqs.forEach((f, idx) => {
-          const now = ctx.currentTime + idx * 0.055;
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(f, now);
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.linearRampToValueAtTime(0.042, now + 0.04);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.75);
-        });
-      }).catch(() => {});
-    } catch {}
+      audio.pause();
+      audio.currentTime = 0;
+    } catch { }
+  }
+
+  function clearTimers() {
+    if (bgmFadeRaf) {
+      cancelAnimationFrame(bgmFadeRaf);
+      bgmFadeRaf = null;
+    }
+    if (bgmDelayTimer) {
+      clearTimeout(bgmDelayTimer);
+      bgmDelayTimer = null;
+    }
+  }
+
+  function fadeInBgm(durationMs = 1600) {
+    if (bgmFadeRaf) {
+      cancelAnimationFrame(bgmFadeRaf);
+      bgmFadeRaf = null;
+    }
+    if (!enabled) return;
+    bgmAudio.volume = 0;
+    bgmAudio.play().then(() => {
+      bgmStarted = true;
+      const start = performance.now();
+      function step(now) {
+        if (!enabled || bgmAudio.paused) return;
+        const p = Math.min((now - start) / durationMs, 1);
+        bgmAudio.volume = BGM_TARGET_VOL * p;
+        if (p < 1) bgmFadeRaf = requestAnimationFrame(step);
+        else bgmFadeRaf = null;
+      }
+      bgmFadeRaf = requestAnimationFrame(step);
+    }).catch(() => { });
+  }
+
+  function startBgmAfterLaunch(delayMs = LAUNCH_TIMING.bgmDelayMs) {
+    if (bgmDelayTimer) clearTimeout(bgmDelayTimer);
+    bgmAudio.pause();
+    bgmAudio.currentTime = 0;
+    bgmStarted = false;
+    if (!enabled) return;
+    bgmDelayTimer = setTimeout(() => {
+      bgmDelayTimer = null;
+      fadeInBgm(1600);
+    }, delayMs);
+  }
+
+  function stopAllMedia() {
+    clearTimers();
+    stopAudio(launchAudio);
+    bgmAudio.pause();
+  }
+
+  function startLaunchSound() {
+    if (!enabled) return;
+    stopAudio(launchAudio);
+    launchAudio.play().then(() => {
+      launchStarted = true;
+    }).catch(() => { });
+  }
+
+  function markSiteLaunched() {
+    siteLaunched = true;
+    startBgmAfterLaunch(LAUNCH_TIMING.bgmDelayMs);
+  }
+
+  // Fallback for browsers that block autoplay until first user interaction
+  function unlockOnGesture() {
+    if (!enabled) return;
+    if (!siteLaunched && !launchStarted) {
+      startLaunchSound();
+    } else if (siteLaunched && !bgmStarted && bgmAudio.paused) {
+      if (bgmDelayTimer) {
+        clearTimeout(bgmDelayTimer);
+        bgmDelayTimer = null;
+      }
+      fadeInBgm(1400);
+    }
   }
 
   function play(type = 'click', pitchIndex = 0) {
@@ -194,19 +274,30 @@ const SoundFX = (() => {
         osc.start(now);
         osc.stop(now + 0.06);
       }
-    } catch {}
+    } catch { }
   }
 
   return {
     play,
-    playLaunch,
+    startLaunchSound,
+    markSiteLaunched,
+    unlockOnGesture,
     isEnabled: () => enabled,
     setEnabled: (val) => {
       enabled = Boolean(val);
       localStorage.setItem('ap_final_sound', enabled ? 'on' : 'off');
-      if (enabled) play('success');
+      if (enabled) {
+        play('success');
+        if (siteLaunched) fadeInBgm(900);
+      } else {
+        stopAllMedia();
+      }
     },
-    replayLaunch: () => { launchPlayed = false; playLaunch(); }
+    replayLaunch: () => {
+      if (!enabled) return;
+      stopAudio(launchAudio);
+      launchAudio.play().catch(() => { });
+    }
   };
 })();
 
@@ -227,13 +318,19 @@ document.addEventListener('DOMContentLoaded', () => {
   setHref('a[aria-label="Email"]', SITE_CONFIG.socials.email);
 
   /* ------------------------------------------------------------------------
-     1. Preloader Curtain & Startup Sound
+     1. Preloader Curtain & Synchronized Launch SFX + BGM
      ------------------------------------------------------------------------ */
   const preloader = document.getElementById('preloader');
-  SoundFX.playLaunch();
-  // Browser autoplay policy fallback: play launch chord on first gesture if blocked
+
+  if (preloader) {
+    preloader.style.setProperty('--load-dur', `${LAUNCH_TIMING.releaseMs}ms`);
+    preloader.classList.add('is-launching');
+  }
+
+  SoundFX.startLaunchSound();
+
   const firstGesture = () => {
-    SoundFX.playLaunch();
+    SoundFX.unlockOnGesture();
     window.removeEventListener('pointerdown', firstGesture);
     window.removeEventListener('keydown', firstGesture);
   };
@@ -241,9 +338,14 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('keydown', firstGesture, { passive: true });
 
   setTimeout(() => {
+    if (preloader) preloader.classList.add('is-releasing');
+  }, LAUNCH_TIMING.releaseMs);
+
+  setTimeout(() => {
     if (preloader) preloader.classList.add('is-done');
     document.body.classList.add('site-ready');
-  }, 1250);
+    SoundFX.markSiteLaunched();
+  }, LAUNCH_TIMING.revealMs);
 
   document.getElementById('brandHome')?.addEventListener('click', () => {
     SoundFX.replayLaunch();
