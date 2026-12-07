@@ -121,7 +121,9 @@ const LAUNCH_TIMING = {
 
 const SoundFX = (() => {
   let ctx = null;
-  let enabled = localStorage.getItem('ap_final_sound') !== 'off';
+  // Audio always starts ON on every refresh (do not persist mute preference)
+  let enabled = true;
+  try { localStorage.removeItem('ap_final_sound'); } catch { }
   let siteLaunched = false;
   let launchStarted = false;
   let bgmStarted = false;
@@ -285,7 +287,6 @@ const SoundFX = (() => {
     isEnabled: () => enabled,
     setEnabled: (val) => {
       enabled = Boolean(val);
-      localStorage.setItem('ap_final_sound', enabled ? 'on' : 'off');
       if (enabled) {
         play('success');
         if (siteLaunched) fadeInBgm(900);
@@ -435,15 +436,27 @@ document.addEventListener('DOMContentLoaded', () => {
      ------------------------------------------------------------------------ */
   const dot = document.getElementById('cursorDot');
   const ring = document.getElementById('cursorRing');
+  const glow = document.getElementById('cursorGlow');
   const heroImg = document.querySelector('.hero-portrait-img');
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let mx = -100, my = -100, rx = -100, ry = -100;
+  let gx = -100, gy = -100, glowReady = false;
   let targetPx = 0, targetPy = 0, currPx = 0, currPy = 0;
 
   window.addEventListener('mousemove', (e) => {
     mx = e.clientX;
     my = e.clientY;
     dot.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
+
+    if (glow) {
+      if (!glowReady || prefersReducedMotion) {
+        gx = mx;
+        gy = my;
+        glowReady = true;
+        glow.style.transform = `translate3d(${gx.toFixed(1)}px, ${gy.toFixed(1)}px, 0) translate(-50%, -50%)`;
+      }
+      glow.classList.add('is-active');
+    }
 
     if (heroImg && !prefersReducedMotion && window.scrollY < 700) {
       targetPx = (e.clientX / window.innerWidth - 0.5) * -14;
@@ -457,6 +470,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('mouseleave', () => {
     targetPx = 0;
     targetPy = 0;
+    if (glow) glow.classList.remove('is-active');
   });
 
   window.addEventListener('scroll', () => {
@@ -475,6 +489,17 @@ document.addEventListener('DOMContentLoaded', () => {
     rx += (mx - rx) * ringEase;
     ry += (my - ry) * ringEase;
     ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+
+    if (glow && glowReady && !prefersReducedMotion) {
+      const glowEase = 1 - Math.exp(-dt * 5.5);
+      const gdx = mx - gx;
+      const gdy = my - gy;
+      if (Math.abs(gdx) > 0.1 || Math.abs(gdy) > 0.1) {
+        gx += gdx * glowEase;
+        gy += gdy * glowEase;
+        glow.style.transform = `translate3d(${gx.toFixed(2)}px, ${gy.toFixed(2)}px, 0) translate(-50%, -50%)`;
+      }
+    }
 
     if (heroImg && !prefersReducedMotion) {
       const imgEase = 1 - Math.exp(-dt * 2.2);
@@ -637,8 +662,57 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* ------------------------------------------------------------------------
-     7. Scroll Progress, Back-to-Top, Reveal Observer & Formspree Submit
+     7. Smooth Anchor Scroll, Scroll Progress, Back-to-Top & Formspree Submit
      ------------------------------------------------------------------------ */
+  let scrollRaf = null;
+  function cancelSmoothScroll() {
+    if (scrollRaf) {
+      cancelAnimationFrame(scrollRaf);
+      scrollRaf = null;
+    }
+  }
+  window.addEventListener('wheel', cancelSmoothScroll, { passive: true });
+  window.addEventListener('touchstart', cancelSmoothScroll, { passive: true });
+
+  function smoothScrollTo(targetY) {
+    cancelSmoothScroll();
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const dest = Math.max(0, Math.min(targetY, maxScroll));
+    const start = window.scrollY;
+    const dist = dest - start;
+    if (Math.abs(dist) < 2) return;
+    if (prefersReducedMotion) {
+      window.scrollTo({ top: dest, behavior: 'instant' });
+      return;
+    }
+
+    const dur = Math.min(1100, Math.max(620, Math.abs(dist) * 0.42));
+    const t0 = performance.now();
+    const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+    function step(now) {
+      const p = Math.min((now - t0) / dur, 1);
+      window.scrollTo({ top: start + dist * easeInOutCubic(p), behavior: 'instant' });
+      if (p < 1) scrollRaf = requestAnimationFrame(step);
+      else scrollRaf = null;
+    }
+    scrollRaf = requestAnimationFrame(step);
+  }
+
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', (e) => {
+      const hash = link.getAttribute('href');
+      if (!hash || hash === '#') return;
+      const target = document.querySelector(hash);
+      if (!target) return;
+      e.preventDefault();
+      if (link.classList.contains('nav-link')) SoundFX.play('click');
+      const offset = hash === '#top' ? 0 : 72;
+      const top = hash === '#top' ? 0 : target.getBoundingClientRect().top + window.scrollY - offset;
+      smoothScrollTo(top);
+    });
+  });
+
   const progressBar = document.getElementById('scrollProgress');
   window.addEventListener('scroll', () => {
     const total = document.documentElement.scrollHeight - document.documentElement.clientHeight;
@@ -647,7 +721,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('backToTop')?.addEventListener('click', () => {
     SoundFX.play('click');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    smoothScrollTo(0);
   });
 
   const revObs = new IntersectionObserver((entries) => {
