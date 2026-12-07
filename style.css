@@ -28,8 +28,6 @@
   --nav-bg: rgba(251, 251, 253, 0.82);
   --cursor-color: #0066FF;
   --cursor-ring: rgba(0, 102, 255, 0.4);
-  --cursor-glow-a: rgba(0, 102, 255, 0.16);
-  --cursor-glow-b: rgba(124, 58, 237, 0.095);
 }
 
 [data-theme="dark"] {
@@ -57,8 +55,6 @@
   --nav-bg: rgba(8, 9, 12, 0.82);
   --cursor-color: #2E8BFF;
   --cursor-ring: rgba(46, 139, 255, 0.45);
-  --cursor-glow-a: rgba(46, 139, 255, 0.22);
-  --cursor-glow-b: rgba(168, 85, 247, 0.13);
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -258,22 +254,7 @@ body.themed-cursor .cursor-ring { opacity: 1; }
 .cursor-dot { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; background: var(--cursor-color); }
 .cursor-ring { width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 1.5px solid var(--cursor-ring); }
 .cursor-ring.is-hover { width: 52px; height: 52px; margin: -26px 0 0 -26px; border-color: var(--accent); }
-.cursor-glow {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: clamp(380px, 40vw, 540px);
-  height: clamp(380px, 40vw, 540px);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 999;
-  opacity: 0;
-  background: radial-gradient(circle, var(--cursor-glow-a) 0%, var(--cursor-glow-b) 36%, transparent 70%);
-  will-change: transform, opacity;
-  transition: opacity 0.45s ease;
-}
-.cursor-glow.is-active { opacity: 1; }
-@media (hover: none), (pointer: coarse) { .cursor-dot, .cursor-ring, .cursor-glow { display: none !important; } }
+@media (hover: none), (pointer: coarse) { .cursor-dot, .cursor-ring { display: none !important; } }
 
 /* ==========================================================================
    3. Sticky Header (Projects, Get in Touch, Direct Theme, Direct Mute, Settings)

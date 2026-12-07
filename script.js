@@ -436,27 +436,15 @@ document.addEventListener('DOMContentLoaded', () => {
      ------------------------------------------------------------------------ */
   const dot = document.getElementById('cursorDot');
   const ring = document.getElementById('cursorRing');
-  const glow = document.getElementById('cursorGlow');
   const heroImg = document.querySelector('.hero-portrait-img');
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let mx = -100, my = -100, rx = -100, ry = -100;
-  let gx = -100, gy = -100, glowReady = false;
   let targetPx = 0, targetPy = 0, currPx = 0, currPy = 0;
 
   window.addEventListener('mousemove', (e) => {
     mx = e.clientX;
     my = e.clientY;
     dot.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
-
-    if (glow) {
-      if (!glowReady || prefersReducedMotion) {
-        gx = mx;
-        gy = my;
-        glowReady = true;
-        glow.style.transform = `translate3d(${gx.toFixed(1)}px, ${gy.toFixed(1)}px, 0) translate(-50%, -50%)`;
-      }
-      glow.classList.add('is-active');
-    }
 
     if (heroImg && !prefersReducedMotion && window.scrollY < 700) {
       targetPx = (e.clientX / window.innerWidth - 0.5) * -14;
@@ -470,7 +458,6 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('mouseleave', () => {
     targetPx = 0;
     targetPy = 0;
-    if (glow) glow.classList.remove('is-active');
   });
 
   window.addEventListener('scroll', () => {
@@ -489,17 +476,6 @@ document.addEventListener('DOMContentLoaded', () => {
     rx += (mx - rx) * ringEase;
     ry += (my - ry) * ringEase;
     ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
-
-    if (glow && glowReady && !prefersReducedMotion) {
-      const glowEase = 1 - Math.exp(-dt * 5.5);
-      const gdx = mx - gx;
-      const gdy = my - gy;
-      if (Math.abs(gdx) > 0.1 || Math.abs(gdy) > 0.1) {
-        gx += gdx * glowEase;
-        gy += gdy * glowEase;
-        glow.style.transform = `translate3d(${gx.toFixed(2)}px, ${gy.toFixed(2)}px, 0) translate(-50%, -50%)`;
-      }
-    }
 
     if (heroImg && !prefersReducedMotion) {
       const imgEase = 1 - Math.exp(-dt * 2.2);
