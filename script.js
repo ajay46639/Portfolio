@@ -334,26 +334,63 @@ document.addEventListener('DOMContentLoaded', () => {
   const dot = document.getElementById('cursorDot');
   const ring = document.getElementById('cursorRing');
   const heroImg = document.querySelector('.hero-portrait-img');
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let mx = -100, my = -100, rx = -100, ry = -100;
+  let targetPx = 0, targetPy = 0, currPx = 0, currPy = 0;
 
   window.addEventListener('mousemove', (e) => {
     mx = e.clientX;
     my = e.clientY;
     dot.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
 
-    if (heroImg && window.innerWidth > 860 && window.scrollY < 700) {
-      const px = (e.clientX / window.innerWidth - 0.5) * -14;
-      const py = (e.clientY / window.innerHeight - 0.5) * -10;
-      heroImg.style.transform = `scale(1.06) translate3d(${px}px, ${py}px, 0)`;
+    if (heroImg && !prefersReducedMotion && window.scrollY < 700) {
+      targetPx = (e.clientX / window.innerWidth - 0.5) * -14;
+      targetPy = (e.clientY / window.innerHeight - 0.5) * -10;
+    } else {
+      targetPx = 0;
+      targetPy = 0;
     }
   }, { passive: true });
 
-  (function tickCursor() {
-    rx += (mx - rx) * 0.16;
-    ry += (my - ry) * 0.16;
+  document.addEventListener('mouseleave', () => {
+    targetPx = 0;
+    targetPy = 0;
+  });
+
+  window.addEventListener('scroll', () => {
+    if (window.scrollY >= 700) {
+      targetPx = 0;
+      targetPy = 0;
+    }
+  }, { passive: true });
+
+  let lastFrameTime = performance.now();
+  (function tickCursor(now) {
+    const dt = Math.min(Math.max((now - lastFrameTime) / 1000, 0), 0.05);
+    lastFrameTime = now;
+
+    const ringEase = 1 - Math.exp(-dt * 10);
+    rx += (mx - rx) * ringEase;
+    ry += (my - ry) * ringEase;
     ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+
+    if (heroImg && !prefersReducedMotion) {
+      const imgEase = 1 - Math.exp(-dt * 2.2);
+      const dx = targetPx - currPx;
+      const dy = targetPy - currPy;
+      if (Math.abs(dx) > 0.005 || Math.abs(dy) > 0.005) {
+        currPx += dx * imgEase;
+        currPy += dy * imgEase;
+        heroImg.style.transform = `scale(1.05) translate3d(${currPx.toFixed(3)}px, ${currPy.toFixed(3)}px, 0)`;
+      } else if (currPx !== targetPx || currPy !== targetPy) {
+        currPx = targetPx;
+        currPy = targetPy;
+        heroImg.style.transform = `scale(1.05) translate3d(${currPx.toFixed(3)}px, ${currPy.toFixed(3)}px, 0)`;
+      }
+    }
+
     requestAnimationFrame(tickCursor);
-  })();
+  })(lastFrameTime);
 
   document.addEventListener('mouseover', (e) => {
     const hit = e.target.closest('a, button, input, textarea, .spot-card, .jump-char');
