@@ -114,9 +114,9 @@ const ICONS = {
    ========================================================================== */
 const LAUNCH_TIMING = {
   src: 'assets/sfx/launch-fx-3.mp3',
-  releaseMs: 1100,
+  releaseMs: 1160,
   revealMs: 1200,
-  bgmDelayMs: 350
+  bgmDelayMs: 1400
 };
 
 const SoundFX = (() => {
@@ -216,13 +216,13 @@ const SoundFX = (() => {
     if (!enabled) return;
     if (bgmPrimed && !bgmAudio.paused) {
       try {
-        if (bgmAudio.currentTime > 0.05) bgmAudio.currentTime = 0;
+        if (bgmAudio.readyState >= 3 && bgmAudio.currentTime > 0.05) bgmAudio.currentTime = 0;
       } catch { }
       bgmAudio.muted = false;
       bgmStarted = true;
-      fadeVolume(0, BGM_TARGET_VOL, 1600);
+      fadeVolume(0, BGM_TARGET_VOL, 2200);
     } else {
-      fadeInBgm(1600);
+      fadeInBgm(2200);
     }
   }
 
