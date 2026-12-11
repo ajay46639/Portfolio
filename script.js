@@ -114,9 +114,9 @@ const ICONS = {
    ========================================================================== */
 const LAUNCH_TIMING = {
   src: 'assets/sfx/launch-fx-3.mp3',
-  releaseMs: 1120,
+  releaseMs: 1100,
   revealMs: 1200,
-  bgmDelayMs: 450
+  bgmDelayMs: 350
 };
 
 const SoundFX = (() => {
@@ -127,6 +127,7 @@ const SoundFX = (() => {
   let siteLaunched = false;
   let bgmStarted = false;
   let bgmPrimed = false;
+  let bgmShouldStart = false;
 
   const launchAudio = new Audio(LAUNCH_TIMING.src);
   launchAudio.preload = 'auto';
@@ -193,7 +194,36 @@ const SoundFX = (() => {
     bgmAudio.play().then(() => {
       bgmStarted = true;
       fadeVolume(0, BGM_TARGET_VOL, durationMs);
-    }).catch(() => { });
+    }).catch(() => {
+      // Silent safety net if browser still requires another tap after buffering
+      const retryBgm = () => {
+        if (!enabled || bgmStarted) return;
+        bgmAudio.muted = false;
+        bgmAudio.volume = 0;
+        bgmAudio.play().then(() => {
+          bgmStarted = true;
+          fadeVolume(0, BGM_TARGET_VOL, 1200);
+          window.removeEventListener('click', retryBgm, true);
+          window.removeEventListener('touchend', retryBgm, true);
+        }).catch(() => { });
+      };
+      window.addEventListener('click', retryBgm, { capture: true, passive: true });
+      window.addEventListener('touchend', retryBgm, { capture: true, passive: true });
+    });
+  }
+
+  function startBgmNow() {
+    if (!enabled) return;
+    if (bgmPrimed && !bgmAudio.paused) {
+      try {
+        if (bgmAudio.currentTime > 0.05) bgmAudio.currentTime = 0;
+      } catch { }
+      bgmAudio.muted = false;
+      bgmStarted = true;
+      fadeVolume(0, BGM_TARGET_VOL, 1600);
+    } else {
+      fadeInBgm(1600);
+    }
   }
 
   function startBgmAfterLaunch(delayMs = LAUNCH_TIMING.bgmDelayMs) {
@@ -202,41 +232,43 @@ const SoundFX = (() => {
     bgmDelayTimer = setTimeout(() => {
       bgmDelayTimer = null;
       if (!enabled) return;
-      if (bgmPrimed && !bgmAudio.paused) {
-        bgmAudio.currentTime = 0;
-        bgmAudio.muted = false;
-        bgmStarted = true;
-        fadeVolume(0, BGM_TARGET_VOL, 1600);
-      } else {
-        bgmAudio.currentTime = 0;
-        fadeInBgm(1600);
-      }
+      bgmShouldStart = true;
+      startBgmNow();
     }, delayMs);
   }
 
   function stopAllMedia() {
     clearTimers();
     bgmPrimed = false;
+    bgmShouldStart = false;
     stopAudio(launchAudio);
     bgmAudio.pause();
   }
 
-  // Called synchronously inside the ENTER click gesture to unlock WebAudio, launch SFX, and BGM
+  // Called synchronously inside the ENTER click/keypress gesture to unlock WebAudio, launch SFX, and BGM
   function beginLaunch() {
     if (!enabled) return;
     try { ensure(); } catch { }
     stopAudio(launchAudio);
     launchAudio.play().catch(() => { });
 
+    bgmShouldStart = false;
+    bgmPrimed = false;
     bgmAudio.muted = true;
     bgmAudio.volume = 0;
-    bgmAudio.currentTime = 0;
+    try {
+      if (bgmAudio.currentTime > 0) bgmAudio.currentTime = 0;
+    } catch { }
     bgmAudio.play().then(() => {
       if (!enabled) {
         bgmAudio.pause();
         return;
       }
       bgmPrimed = true;
+      // If buffering took longer than the launch delay, fade BGM in as soon as ready
+      if (bgmShouldStart) {
+        startBgmNow();
+      }
     }).catch(() => {
       bgmPrimed = false;
     });
@@ -283,7 +315,22 @@ const SoundFX = (() => {
             o.start(t);
             o.stop(t + 0.46);
           });
+        }).catch(() => {
+      // Silent safety net if browser still requires another tap after buffering
+      const retryBgm = () => {
+        if (!enabled || bgmStarted) return;
+        bgmAudio.muted = false;
+        bgmAudio.volume = 0;
+        bgmAudio.play().then(() => {
+          bgmStarted = true;
+          fadeVolume(0, BGM_TARGET_VOL, 1200);
+          window.removeEventListener('click', retryBgm, true);
+          window.removeEventListener('touchend', retryBgm, true);
         }).catch(() => { });
+      };
+      window.addEventListener('click', retryBgm, { capture: true, passive: true });
+      window.addEventListener('touchend', retryBgm, { capture: true, passive: true });
+    });
         return;
       }
 
@@ -371,7 +418,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setHref('a[aria-label="Email"]', SITE_CONFIG.socials.email);
 
   /* ------------------------------------------------------------------------
-     1. Preloader Curtain (ENTER Click Gate -> Synchronized Launch SFX + BGM)
+     1. Preloader Curtain (Click Anywhere or Press Any Key -> Synced SFX + BGM)
      ------------------------------------------------------------------------ */
   const preloader = document.getElementById('preloader');
   const enterSiteBtn = document.getElementById('enterSiteBtn');
@@ -380,6 +427,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function triggerSiteLaunch() {
     if (launched) return;
     launched = true;
+    window.removeEventListener('keydown', onAnyKeyLaunch);
 
     SoundFX.beginLaunch();
 
@@ -402,20 +450,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }, LAUNCH_TIMING.revealMs);
   }
 
-  enterSiteBtn?.addEventListener('click', triggerSiteLaunch);
+  enterSiteBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    triggerSiteLaunch();
+  });
+  preloader?.addEventListener('click', triggerSiteLaunch);
 
-  const onEnterKey = (e) => {
-    if (launched) {
-      window.removeEventListener('keydown', onEnterKey);
-      return;
-    }
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      window.removeEventListener('keydown', onEnterKey);
-      triggerSiteLaunch();
-    }
-  };
-  window.addEventListener('keydown', onEnterKey);
+  function onAnyKeyLaunch(e) {
+    if (launched) return;
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    if (['Shift', 'Control', 'Alt', 'Meta', 'Tab', 'Escape'].includes(e.key)) return;
+    e.preventDefault();
+    triggerSiteLaunch();
+  }
+  window.addEventListener('keydown', onAnyKeyLaunch);
 
   document.getElementById('brandHome')?.addEventListener('click', () => {
     SoundFX.replayLaunch();
