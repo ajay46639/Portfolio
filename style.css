@@ -1181,7 +1181,7 @@ body.site-ready .line-mask:nth-child(3) .line-rise { transition-delay: 0.2s; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *:not(.confetti-wrapper):not(.pop-emoji):not(.preloader):not(.preloader *):not(.line-rise), *::before, *::after {
+  *:not(.confetti-wrapper):not(.pop-emoji):not(.preloader):not(.preloader *):not(.line-rise):not(.digit-block), *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;

@@ -45,7 +45,7 @@
     },
     "secondaryCta": {
       "label": "Resume PDF",
-      "href": "assets/resume-ajay.pdf"
+      "href": "assets/resume.pdf"
     },
     "locationLine": "Based in Indore, India · B.Tech CSE (Data Science)",
     "scrollCue": {
@@ -66,9 +66,9 @@
       "year": "2026",
       "stack": "Next.js 15 · TypeScript · Supabase",
       "summary": "Ephemeral file-sharing and shared clipboard with QR buckets, per-bucket PINs, and daily auto-expiry.",
-      "image": "assets/projects/quickdrop.svg",
-      "liveUrl": "https://quickdrop-bucket.vercel.app",
-      "repoUrl": "https://github.com/ajay46639/quickdrop-bucket"
+      "image": "assets/projects/quickdrop-project.png",
+      "liveUrl": "http://quickdrop-gold.vercel.app/",
+      "repoUrl": "https://github.com/ajay46639/quickdrop"
     },
     {
       "id": "02",
@@ -170,7 +170,7 @@
       },
       {
         "label": "Resume ↗",
-        "url": "assets/resume-ajay.pdf"
+        "url": "assets/resume.pdf"
       }
     ]
   },

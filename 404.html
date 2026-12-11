@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — Page Not Found | APCREATIONZ</title>
+  <link rel="icon" href="/assets/favicon.png?v=3" type="image/png" />
+  <link rel="shortcut icon" href="/assets/favicon.png?v=3" type="image/png" />
+  <link rel="apple-touch-icon" href="/assets/favicon.png?v=3" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css?v=5" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('ap_final_theme');
+        if (t === 'dark' || t === 'light') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    .error-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--bg);
+      color: var(--ink);
+      position: relative;
+      overflow: hidden;
+    }
+    .error-ambient {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 22% 28%, var(--hero-grad-a), transparent 46%),
+        radial-gradient(circle at 78% 72%, var(--hero-grad-b), transparent 44%);
+    }
+    .error-topbar {
+      position: relative;
+      z-index: 2;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .error-main {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 20px;
+    }
+    .error-code-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 24px;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .jump-404 {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(10px, 2vw, 22px);
+      margin-bottom: 18px;
+      user-select: none;
+    }
+    .digit-block {
+      display: inline-grid;
+      place-items: center;
+      width: clamp(86px, 16vw, 152px);
+      height: clamp(102px, 19vw, 178px);
+      border-radius: 26px;
+      background: var(--surface);
+      border: 2px solid var(--line);
+      box-shadow: var(--shadow);
+      font-size: clamp(54px, 10vw, 108px);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+      cursor: pointer;
+      will-change: transform;
+      animation: digitEntrance 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+      transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .digit-block:nth-child(1) { animation-delay: 0.05s; --rot: -8deg; --pop: var(--accent); }
+    .digit-block:nth-child(2) { animation-delay: 0.14s; --rot: 7deg;  --pop: var(--accent-2); }
+    .digit-block:nth-child(3) { animation-delay: 0.23s; --rot: -6deg; --pop: var(--accent); }
+
+    .digit-block.is-jumping {
+      transform: translateY(-28px) rotate(var(--rot)) scale(1.09);
+      border-color: var(--pop);
+      color: var(--pop);
+      box-shadow: 0 26px 52px -16px rgba(0, 102, 255, 0.35);
+    }
+
+    @keyframes digitEntrance {
+      0% { opacity: 0; transform: translateY(38px) scale(0.84) rotate(0deg); }
+      65% { opacity: 1; transform: translateY(-14px) scale(1.04) rotate(var(--rot)); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+    }
+
+    .error-title {
+      font-size: clamp(24px, 3.4vw, 38px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 10px;
+    }
+    .error-sub {
+      font-size: clamp(15px, 1.4vw, 17px);
+      color: var(--muted);
+      max-width: 42ch;
+      margin-bottom: 30px;
+    }
+    .error-footer {
+      position: relative;
+      z-index: 2;
+      padding: 20px 0;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+    }
+  </style>
+</head>
+<body>
+  <div class="error-shell">
+    <div class="error-ambient" aria-hidden="true"></div>
+
+    <header class="wide error-topbar">
+      <a href="/" class="brand">
+        <img src="/assets/logo.png" alt="APCREATIONZ Logo" class="brand-img" />
+        <span class="brand-text">APCREATIONZ</span>
+      </a>
+      <button id="themeToggle404" class="icon-btn" type="button" aria-label="Toggle theme" title="Toggle Theme"></button>
+    </header>
+
+    <main class="error-main">
+      <div class="error-code-pill" id="missingRoute">ROUTE NOT FOUND</div>
+
+      <div class="jump-404" id="jump404" aria-label="404">
+        <span class="digit-block" tabindex="0">4</span>
+        <span class="digit-block" tabindex="0">0</span>
+        <span class="digit-block" tabindex="0">4</span>
+      </div>
+
+      <h1 class="error-title">Page Not Found</h1>
+      <p class="error-sub">The page you are looking for doesn't exist or was moved.</p>
+
+      <a href="/" class="btn-primary magnetic" id="backHomeBtn">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 8h-9M7.5 4l-4 4 4 4"/></svg>
+        <span>Back to Home</span>
+      </a>
+    </main>
+
+    <footer class="error-footer">
+      © 2026 Ajay Prajapati · APCREATIONZ
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const ICONS = {
+        sun: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>',
+        moon: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
+      };
+
+      // Sync theme with main site preference (ap_final_theme)
+      const themeBtn = document.getElementById('themeToggle404');
+      function applyTheme(mode) {
+        const t = mode === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+        try { localStorage.setItem('ap_final_theme', t); } catch (e) {}
+        themeBtn.innerHTML = t === 'dark' ? ICONS.sun : ICONS.moon;
+      }
+      applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
+
+      // Show attempted path
+      const routePill = document.getElementById('missingRoute');
+      if (routePill && window.location.pathname) {
+        routePill.textContent = '404 · ' + window.location.pathname;
+      }
+
+      // Recognizable "Uh-oh!" 2-syllable descending error SFX + digit bounce
+      let ctx = null;
+      let uhOhPlayed = false;
+      function getCtx() {
+        if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (ctx.state === 'suspended') return ctx.resume();
+        return Promise.resolve();
+      }
+
+      function playUhOh(force) {
+        if (uhOhPlayed && !force) return;
+        getCtx().then(() => {
+          if (!ctx || ctx.state !== 'running') return;
+          if (!force && uhOhPlayed) return;
+          uhOhPlayed = true;
+          removeUnlockListeners();
+
+          const now = ctx.currentTime;
+          // Syllable 1: crisp "Uh" (G4 slight upward scoop)
+          const o1 = ctx.createOscillator();
+          const g1 = ctx.createGain();
+          o1.type = 'sine';
+          o1.frequency.setValueAtTime(380, now);
+          o1.frequency.exponentialRampToValueAtTime(435, now + 0.08);
+          g1.gain.setValueAtTime(0.0001, now);
+          g1.gain.linearRampToValueAtTime(0.11, now + 0.015);
+          g1.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+          o1.connect(g1);
+          g1.connect(ctx.destination);
+          o1.start(now);
+          o1.stop(now + 0.13);
+
+          // Syllable 2: "oh..." (clear descending drop E4 -> C4)
+          const t2 = now + 0.15;
+          const o2 = ctx.createOscillator();
+          const g2 = ctx.createGain();
+          o2.type = 'sine';
+          o2.frequency.setValueAtTime(340, t2);
+          o2.frequency.exponentialRampToValueAtTime(252, t2 + 0.26);
+          g2.gain.setValueAtTime(0.0001, t2);
+          g2.gain.linearRampToValueAtTime(0.125, t2 + 0.018);
+          g2.gain.exponentialRampToValueAtTime(0.0001, t2 + 0.32);
+          o2.connect(g2);
+          g2.connect(ctx.destination);
+          o2.start(t2);
+          o2.stop(t2 + 0.34);
+        }).catch(() => {});
+      }
+
+      function playBoing(idx) {
+        getCtx().then(() => {
+          if (!ctx || ctx.state !== 'running') return;
+          const notes = [392.0, 329.63, 293.66];
+          const f = notes[idx % notes.length];
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now);
+          osc.frequency.exponentialRampToValueAtTime(f * 1.18, now + 0.08);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        }).catch(() => {});
+      }
+
+      function unlock() {
+        playUhOh(false);
+      }
+      function removeUnlockListeners() {
+        window.removeEventListener('click', unlock, true);
+        window.removeEventListener('touchend', unlock, true);
+        window.removeEventListener('keydown', unlock, true);
+      }
+
+      // Play immediately on load (or on first tap/click/key if browser blocks autoplay)
+      playUhOh(false);
+      window.addEventListener('click', unlock, { capture: true, passive: true });
+      window.addEventListener('touchend', unlock, { capture: true, passive: true });
+      window.addEventListener('keydown', unlock, { capture: true, passive: true });
+
+      themeBtn.addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme');
+        applyTheme(cur === 'dark' ? 'light' : 'dark');
+        playBoing(0);
+      });
+
+      // Jumping 404 digits interaction
+      document.querySelectorAll('.digit-block').forEach((el, idx) => {
+        const jump = () => {
+          el.classList.add('is-jumping');
+          playBoing(idx);
+          clearTimeout(el._t);
+          el._t = setTimeout(() => el.classList.remove('is-jumping'), 460);
+        };
+        el.addEventListener('mouseenter', jump);
+        el.addEventListener('click', () => { jump(); playUhOh(true); });
+        el.addEventListener('touchstart', jump, { passive: true });
+      });
+    })();
+  </script>
+</body>
+</html>
