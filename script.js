@@ -140,6 +140,12 @@ const SoundFX = (() => {
   const BGM_TARGET_VOL = 0.38;
   let bgmFadeRaf = null;
   let bgmDelayTimer = null;
+  let onBlockedChange = null;
+  let unlocking = false;
+
+  function setHintVisible(show) {
+    if (typeof onBlockedChange === 'function') onBlockedChange(Boolean(show));
+  }
 
   function ensure() {
     if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -165,29 +171,43 @@ const SoundFX = (() => {
     }
   }
 
+  function fadeVolume(fromVol, toVol, durationMs = 1600) {
+    if (bgmFadeRaf) {
+      cancelAnimationFrame(bgmFadeRaf);
+      bgmFadeRaf = null;
+    }
+    const start = performance.now();
+    bgmAudio.volume = fromVol;
+    function step(now) {
+      if (!enabled || bgmAudio.paused || bgmAudio.muted) return;
+      const p = Math.min((now - start) / durationMs, 1);
+      bgmAudio.volume = fromVol + (toVol - fromVol) * p;
+      if (p < 1) bgmFadeRaf = requestAnimationFrame(step);
+      else bgmFadeRaf = null;
+    }
+    bgmFadeRaf = requestAnimationFrame(step);
+  }
+
   function fadeInBgm(durationMs = 1600) {
     if (bgmFadeRaf) {
       cancelAnimationFrame(bgmFadeRaf);
       bgmFadeRaf = null;
     }
     if (!enabled) return;
+    bgmAudio.muted = false;
     bgmAudio.volume = 0;
     bgmAudio.play().then(() => {
       bgmStarted = true;
-      const start = performance.now();
-      function step(now) {
-        if (!enabled || bgmAudio.paused) return;
-        const p = Math.min((now - start) / durationMs, 1);
-        bgmAudio.volume = BGM_TARGET_VOL * p;
-        if (p < 1) bgmFadeRaf = requestAnimationFrame(step);
-        else bgmFadeRaf = null;
-      }
-      bgmFadeRaf = requestAnimationFrame(step);
-    }).catch(() => { });
+      setHintVisible(false);
+      fadeVolume(0, BGM_TARGET_VOL, durationMs);
+    }).catch(() => {
+      setHintVisible(true);
+    });
   }
 
   function startBgmAfterLaunch(delayMs = LAUNCH_TIMING.bgmDelayMs) {
     if (bgmDelayTimer) clearTimeout(bgmDelayTimer);
+    if (bgmStarted && !bgmAudio.paused) return;
     bgmAudio.pause();
     bgmAudio.currentTime = 0;
     bgmStarted = false;
@@ -200,8 +220,10 @@ const SoundFX = (() => {
 
   function stopAllMedia() {
     clearTimers();
+    unlocking = false;
     stopAudio(launchAudio);
     bgmAudio.pause();
+    setHintVisible(false);
   }
 
   function startLaunchSound() {
@@ -209,26 +231,67 @@ const SoundFX = (() => {
     stopAudio(launchAudio);
     launchAudio.play().then(() => {
       launchStarted = true;
-    }).catch(() => { });
+    }).catch(() => {
+      setHintVisible(true);
+    });
   }
 
   function markSiteLaunched() {
     siteLaunched = true;
-    startBgmAfterLaunch(LAUNCH_TIMING.bgmDelayMs);
+    if (!bgmStarted) {
+      startBgmAfterLaunch(LAUNCH_TIMING.bgmDelayMs);
+    }
   }
 
-  // Fallback for browsers that block autoplay until first user interaction
+  // Unlock both SFX and BGM synchronously inside a real user gesture (works on live HTTPS desktop + mobile)
   function unlockOnGesture() {
-    if (!enabled) return;
-    if (!siteLaunched && !launchStarted) {
-      startLaunchSound();
-    } else if (siteLaunched && !bgmStarted && bgmAudio.paused) {
-      if (bgmDelayTimer) {
-        clearTimeout(bgmDelayTimer);
-        bgmDelayTimer = null;
-      }
-      fadeInBgm(1400);
+    if (!enabled) return true;
+    try { ensure(); } catch { }
+    if (bgmStarted && !bgmAudio.paused) {
+      setHintVisible(false);
+      return true;
     }
+    if (unlocking) return false;
+    unlocking = true;
+
+    if (bgmDelayTimer) {
+      clearTimeout(bgmDelayTimer);
+      bgmDelayTimer = null;
+    }
+
+    const needLaunch = !launchStarted;
+    if (needLaunch) {
+      stopAudio(launchAudio);
+      launchAudio.play().then(() => {
+        launchStarted = true;
+      }).catch(() => { });
+    }
+
+    // Start BGM synchronously inside the same user gesture (muted briefly if launch SFX just started)
+    bgmAudio.muted = needLaunch;
+    bgmAudio.volume = 0;
+    bgmAudio.currentTime = 0;
+    bgmAudio.play().then(() => {
+      unlocking = false;
+      bgmStarted = true;
+      setHintVisible(false);
+      if (needLaunch) {
+        bgmDelayTimer = setTimeout(() => {
+          bgmDelayTimer = null;
+          if (!enabled) { bgmAudio.pause(); return; }
+          bgmAudio.currentTime = 0;
+          bgmAudio.muted = false;
+          fadeVolume(0, BGM_TARGET_VOL, 1600);
+        }, 450);
+      } else {
+        bgmAudio.muted = false;
+        fadeVolume(0, BGM_TARGET_VOL, 1400);
+      }
+    }).catch(() => {
+      unlocking = false;
+      setHintVisible(true);
+    });
+    return bgmStarted;
   }
 
   function play(type = 'click', pitchIndex = 0) {
@@ -321,6 +384,8 @@ const SoundFX = (() => {
     startLaunchSound,
     markSiteLaunched,
     unlockOnGesture,
+    setBlockedListener: (fn) => { onBlockedChange = fn; },
+    isBgmPlaying: () => bgmStarted && !bgmAudio.paused,
     isEnabled: () => enabled,
     setEnabled: (val) => {
       enabled = Boolean(val);
@@ -359,6 +424,11 @@ document.addEventListener('DOMContentLoaded', () => {
      1. Preloader Curtain & Synchronized Launch SFX + BGM
      ------------------------------------------------------------------------ */
   const preloader = document.getElementById('preloader');
+  const unlockHint = document.getElementById('audioUnlockHint');
+
+  SoundFX.setBlockedListener((show) => {
+    if (unlockHint) unlockHint.classList.toggle('is-visible', show && SoundFX.isEnabled());
+  });
 
   if (preloader) {
     preloader.style.setProperty('--load-dur', `${LAUNCH_TIMING.releaseMs}ms`);
@@ -367,13 +437,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
   SoundFX.startLaunchSound();
 
-  const firstGesture = () => {
+  function handleAudioUnlock(e) {
+    // Do not hijack when user clicks mute controls directly
+    if (e.target && e.target.closest && e.target.closest('#soundToggle, [data-sound-choice]')) return;
     SoundFX.unlockOnGesture();
-    window.removeEventListener('pointerdown', firstGesture);
-    window.removeEventListener('keydown', firstGesture);
-  };
-  window.addEventListener('pointerdown', firstGesture, { passive: true });
-  window.addEventListener('keydown', firstGesture, { passive: true });
+    if (SoundFX.isBgmPlaying()) {
+      window.removeEventListener('click', handleAudioUnlock, true);
+      window.removeEventListener('touchend', handleAudioUnlock, true);
+      window.removeEventListener('keydown', handleAudioUnlock, true);
+    }
+  }
+  window.addEventListener('click', handleAudioUnlock, { capture: true, passive: true });
+  window.addEventListener('touchend', handleAudioUnlock, { capture: true, passive: true });
+  window.addEventListener('keydown', handleAudioUnlock, { capture: true, passive: true });
+
+  unlockHint?.addEventListener('click', () => {
+    SoundFX.unlockOnGesture();
+  });
 
   setTimeout(() => {
     if (preloader) preloader.classList.add('is-releasing');
