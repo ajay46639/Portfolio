@@ -193,10 +193,12 @@
       }
       applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
 
-      // Show attempted path
+      // Show attempted path (from ?from= param or current pathname)
       const routePill = document.getElementById('missingRoute');
-      if (routePill && window.location.pathname) {
-        routePill.textContent = '404 · ' + window.location.pathname;
+      const fromParam = new URLSearchParams(window.location.search).get('from');
+      const attempted = fromParam || window.location.pathname;
+      if (routePill && attempted) {
+        routePill.textContent = '404 · ' + attempted;
       }
 
       // Recognizable "Uh-oh!" 2-syllable descending error SFX + digit bounce

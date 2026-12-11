@@ -61,7 +61,7 @@ const PROJECTS = [
     "stack": "Python \u00b7 FastAPI \u00b7 WebSockets",
     "summary": "Local-network multi-device synchronized audio player with master controller and sub-second resync.",
     "image": "assets/projects/syncwave.svg",
-    "liveUrl": "https://github.com/ajay46639/syncwave",
+    "liveUrl": "https:/syncwave",
     "repoUrl": "https://github.com/ajay46639/syncwave"
   },
   {
@@ -314,21 +314,21 @@ const SoundFX = (() => {
             o.stop(t + 0.46);
           });
         }).catch(() => {
-      // Silent safety net if browser still requires another tap after buffering
-      const retryBgm = () => {
-        if (!enabled || bgmStarted) return;
-        bgmAudio.muted = false;
-        bgmAudio.volume = 0;
-        bgmAudio.play().then(() => {
-          bgmStarted = true;
-          fadeVolume(0, BGM_TARGET_VOL, 1200);
-          window.removeEventListener('click', retryBgm, true);
-          window.removeEventListener('touchend', retryBgm, true);
-        }).catch(() => { });
-      };
-      window.addEventListener('click', retryBgm, { capture: true, passive: true });
-      window.addEventListener('touchend', retryBgm, { capture: true, passive: true });
-    });
+          // Silent safety net if browser still requires another tap after buffering
+          const retryBgm = () => {
+            if (!enabled || bgmStarted) return;
+            bgmAudio.muted = false;
+            bgmAudio.volume = 0;
+            bgmAudio.play().then(() => {
+              bgmStarted = true;
+              fadeVolume(0, BGM_TARGET_VOL, 1200);
+              window.removeEventListener('click', retryBgm, true);
+              window.removeEventListener('touchend', retryBgm, true);
+            }).catch(() => { });
+          };
+          window.addEventListener('click', retryBgm, { capture: true, passive: true });
+          window.addEventListener('touchend', retryBgm, { capture: true, passive: true });
+        });
         return;
       }
 
@@ -756,18 +756,59 @@ document.addEventListener('DOMContentLoaded', () => {
     scrollRaf = requestAnimationFrame(step);
   }
 
-  document.querySelectorAll('a[href^="#"]').forEach(link => {
-    link.addEventListener('click', (e) => {
-      const hash = link.getAttribute('href');
-      if (!hash || hash === '#') return;
-      const target = document.querySelector(hash);
-      if (!target) return;
+  function go404(attempted) {
+    const param = encodeURIComponent(attempted || window.location.pathname || '/not-found');
+    window.location.href = `404.html?from=${param}`;
+  }
+
+  function checkSameOriginLinks() {
+    if (!/^https?:$/i.test(window.location.protocol)) return;
+    document.querySelectorAll('a[href]').forEach(a => {
+      const raw = (a.getAttribute('href') || '').trim();
+      if (!raw || raw.startsWith('#') || /^(mailto:|tel:|javascript:)/i.test(raw)) return;
+      let url;
+      try { url = new URL(raw, window.location.href); } catch { return; }
+      if (url.origin !== window.location.origin || url.pathname.endsWith('/404.html')) return;
+      if (a.dataset.checked404) return;
+      a.dataset.checked404 = '1';
+      fetch(url.href, { method: 'HEAD' }).then(res => {
+        if (res.status === 404) a.dataset.missing404 = '1';
+      }).catch(() => { });
+    });
+  }
+  setTimeout(checkSameOriginLinks, 400);
+
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a');
+    if (!link) return;
+    const raw = (link.getAttribute('href') || '').trim();
+
+    // Unsupported / empty / broken-hash links -> custom 404 page
+    if (!raw || raw === '#' || /^javascript:/i.test(raw)) {
+      e.preventDefault();
+      go404(raw || link.textContent.trim());
+      return;
+    }
+
+    if (raw.startsWith('#')) {
+      const target = document.querySelector(raw);
+      if (!target) {
+        e.preventDefault();
+        go404(raw);
+        return;
+      }
       e.preventDefault();
       if (link.classList.contains('nav-link')) SoundFX.play('click');
-      const offset = hash === '#top' ? 0 : 72;
-      const top = hash === '#top' ? 0 : target.getBoundingClientRect().top + window.scrollY - offset;
+      const offset = raw === '#top' ? 0 : 72;
+      const top = raw === '#top' ? 0 : target.getBoundingClientRect().top + window.scrollY - offset;
       smoothScrollTo(top);
-    });
+      return;
+    }
+
+    if (link.dataset.missing404 === '1') {
+      e.preventDefault();
+      go404(raw);
+    }
   });
 
   const progressBar = document.getElementById('scrollProgress');
