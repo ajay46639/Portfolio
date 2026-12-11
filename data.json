@@ -77,8 +77,8 @@
       "year": "2026",
       "stack": "React 18 · Three.js · TypeScript",
       "summary": "Interactive 3D & orthographic engineering graphics projection simulator following BIS SP:46 conventions.",
-      "image": "assets/projects/engiview.svg",
-      "liveUrl": "https://eg-simulator.vercel.app",
+      "image": "assets/projects/eg-simulator-project.png",
+      "liveUrl": "http://eg-simulator.vercel.app/",
       "repoUrl": "https://github.com/ajay46639/EG-simulator"
     },
     {
