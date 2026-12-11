@@ -114,9 +114,8 @@ const ICONS = {
    ========================================================================== */
 const LAUNCH_TIMING = {
   src: 'assets/sfx/launch-fx-3.mp3',
-  releaseMs: 1160,
-  revealMs: 1200,
-  bgmDelayMs: 1400
+  revealMs: 750,
+  bgmDelayMs: 1850
 };
 
 const SoundFX = (() => {
@@ -432,13 +431,9 @@ document.addEventListener('DOMContentLoaded', () => {
     SoundFX.beginLaunch();
 
     if (preloader) {
-      preloader.style.setProperty('--load-dur', `${LAUNCH_TIMING.releaseMs}ms`);
+      preloader.style.setProperty('--load-dur', `${LAUNCH_TIMING.revealMs}ms`);
       preloader.classList.add('is-launching');
     }
-
-    setTimeout(() => {
-      if (preloader) preloader.classList.add('is-releasing');
-    }, LAUNCH_TIMING.releaseMs);
 
     setTimeout(() => {
       if (preloader) {

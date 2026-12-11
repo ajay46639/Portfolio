@@ -87,59 +87,22 @@ body {
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.30s ease;
 }
 .preloader.is-launching {
   cursor: default;
 }
 .preloader.is-done {
   opacity: 0;
-  transform: translateY(-20px) scale(1.02);
+  transform: translateY(-12px);
   pointer-events: none;
-}
-.preloader-flash {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(circle at 50% 46%, rgba(255, 255, 255, 0.48) 0%, rgba(96, 165, 250, 0.24) 38%, rgba(168, 85, 247, 0.12) 65%, transparent 85%);
-  z-index: 2;
-}
-.preloader.is-releasing .preloader-flash {
-  animation: launchFlash 0.46s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-@keyframes launchFlash {
-  0% { opacity: 0; }
-  22% { opacity: 0.9; }
-  100% { opacity: 0; }
 }
 .preloader-inner {
   position: relative;
-  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 18px;
-}
-.preloader-burst {
-  position: absolute;
-  top: 36px;
-  left: 50%;
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  transform: translate(-50%, -50%) scale(0.6);
-  background: radial-gradient(circle, rgba(96, 165, 250, 0.45) 0%, rgba(168, 85, 247, 0.24) 45%, transparent 72%);
-  opacity: 0;
-  pointer-events: none;
-}
-.preloader.is-releasing .preloader-burst {
-  animation: launchBurst 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-@keyframes launchBurst {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
-  22% { opacity: 1; }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(4.2); }
 }
 .preloader-logo-wrap {
   width: 72px;
@@ -151,18 +114,16 @@ body {
   display: grid;
   place-items: center;
   opacity: 0;
-  animation: logoFade 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.9s ease, border-color 0.7s ease;
+  animation: logoFade 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, border-color 0.4s ease;
 }
 .preloader.is-launching .preloader-logo-wrap {
-  transform: scale(1.05);
-  border-color: rgba(46, 139, 255, 0.45);
-  box-shadow: 0 0 26px rgba(0, 102, 255, 0.24);
+  transform: scale(1.03);
+  border-color: rgba(46, 139, 255, 0.4);
 }
-.preloader.is-releasing .preloader-logo-wrap {
-  transform: scale(1.1);
-  border-color: rgba(168, 85, 247, 0.68);
-  box-shadow: 0 0 42px rgba(124, 58, 237, 0.45), 0 0 20px rgba(46, 139, 255, 0.45);
+.preloader.is-done .preloader-logo-wrap {
+  opacity: 0;
+  transform: scale(0.98);
 }
 .preloader-logo {
   width: 100%;
@@ -181,20 +142,20 @@ body {
 .preloader-word span {
   display: inline-block;
   opacity: 0;
-  transform: translateY(24px);
-  animation: charUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transform: translateY(18px);
+  animation: charUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
-.preloader-word span:nth-child(1) { animation-delay: 0.08s; }
-.preloader-word span:nth-child(2) { animation-delay: 0.12s; }
-.preloader-word span:nth-child(3) { animation-delay: 0.16s; }
-.preloader-word span:nth-child(4) { animation-delay: 0.20s; }
-.preloader-word span:nth-child(5) { animation-delay: 0.24s; }
-.preloader-word span:nth-child(6) { animation-delay: 0.28s; }
-.preloader-word span:nth-child(7) { animation-delay: 0.32s; }
-.preloader-word span:nth-child(8) { animation-delay: 0.36s; }
-.preloader-word span:nth-child(9) { animation-delay: 0.40s; }
-.preloader-word span:nth-child(10) { animation-delay: 0.44s; }
-.preloader-word span:nth-child(11) { animation-delay: 0.48s; }
+.preloader-word span:nth-child(1) { animation-delay: 0.04s; }
+.preloader-word span:nth-child(2) { animation-delay: 0.06s; }
+.preloader-word span:nth-child(3) { animation-delay: 0.08s; }
+.preloader-word span:nth-child(4) { animation-delay: 0.10s; }
+.preloader-word span:nth-child(5) { animation-delay: 0.12s; }
+.preloader-word span:nth-child(6) { animation-delay: 0.14s; }
+.preloader-word span:nth-child(7) { animation-delay: 0.16s; }
+.preloader-word span:nth-child(8) { animation-delay: 0.18s; }
+.preloader-word span:nth-child(9) { animation-delay: 0.20s; }
+.preloader-word span:nth-child(10) { animation-delay: 0.22s; }
+.preloader-word span:nth-child(11) { animation-delay: 0.24s; }
 
 .preloader-action-slot {
   min-height: 44px;
@@ -222,8 +183,8 @@ body {
   letter-spacing: 0.22em;
   cursor: pointer;
   opacity: 0;
-  animation: enterFadeIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.45s forwards;
-  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.28s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+  animation: enterFadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) 0.22s forwards;
+  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.28s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
 }
 .preloader-enter-btn svg {
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
@@ -244,40 +205,31 @@ body {
 .preloader.is-launching .preloader-enter-btn {
   animation: none;
   opacity: 0;
-  transform: scale(0.94);
+  transform: scale(0.95);
   pointer-events: none;
 }
 .preloader-bar {
-  width: 196px;
-  height: 3.5px;
+  width: 184px;
+  height: 3px;
   background: rgba(255, 255, 255, 0.12);
   border-radius: 99px;
   overflow: hidden;
   opacity: 0;
   pointer-events: none;
-  transform: scaleX(0.85);
-  transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+  transform: scaleX(0.9);
+  transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .preloader.is-launching .preloader-bar {
   opacity: 1;
   transform: scaleX(1);
 }
-.preloader.is-releasing .preloader-bar {
-  transform: scaleX(1.14);
-  box-shadow: 0 0 22px rgba(96, 165, 250, 0.78), 0 0 38px rgba(168, 85, 247, 0.52);
-}
 .preloader-fill {
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, #0066FF, #A855F7, rgba(255, 255, 255, 0.92));
-  box-shadow: 0 0 14px rgba(46, 139, 255, 0.55);
+  background: linear-gradient(90deg, #0066FF, #A855F7);
 }
 .preloader.is-launching .preloader-fill {
-  animation: loadFill var(--load-dur, 1160ms) cubic-bezier(0.42, 0, 0.2, 1) forwards;
-}
-.preloader.is-releasing .preloader-fill {
-  width: 100%;
-  background: #FFFFFF;
+  animation: loadFill var(--load-dur, 750ms) cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 @keyframes enterFadeIn {
   to { opacity: 1; }
