@@ -4,8 +4,8 @@
      - assets/logo.png      (your brand logo)
      - assets/favicon.png   (browser tab icon)
      - assets/profile.jpg   (your studio portrait)
-     - assets/resume.pdf    (your resume PDF)
-     - assets/projects/...  (your project screenshots)
+     - assets/resume-ajay.pdf (your resume PDF)
+     - assets/projects/...   (your project screenshots)
    ========================================================================== */
 const SITE_CONFIG = {
   brandName: "APCREATIONZ",
@@ -13,7 +13,7 @@ const SITE_CONFIG = {
   eyebrow: "AJAY PRAJAPATI · FULL-STACK & MOBILE BUILDER",
   bio: "Building fast web platforms, 3D geometry simulators, and synchronized local-network apps — crafted with clean architecture and tactile motion.",
   locationLine: "Based in Indore, India · B.Tech CSE (Data Science)",
-  resumeUrl: "assets/resume.pdf",
+  resumeUrl: "assets/resume-ajay.pdf",
   formspreeUrl: "https://formspree.io/f/xzdwkqvg",
   socials: {
     github: "https://github.com/ajay46639",
@@ -26,8 +26,7 @@ const SITE_CONFIG = {
 /* ==========================================================================
    APCREATIONZ — Final Interactive Engine
    Features: Logo Reveal Preloader + Launch Sound, Light/Dark (Light default),
-   Direct Mute, Default System Cursor (Themed optional in Settings),
-   Live Project Search + Filters, Spotlight Hover, Magnetic Buttons,
+   Direct Mute, Live Project Search + Filters, Spotlight Hover, Magnetic Buttons,
    Jumping-Letter Musical Footer Wordmark, and Formspree AJAX Contact.
    ========================================================================== */
 
@@ -408,7 +407,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setTxt('.hero-eyebrow span:last-child', SITE_CONFIG.eyebrow);
   setTxt('.hero-sub', SITE_CONFIG.bio);
   setTxt('.hero-footnote', SITE_CONFIG.locationLine);
-  document.querySelectorAll('a[href="assets/resume.pdf"]').forEach(a => a.href = SITE_CONFIG.resumeUrl);
+  document.querySelectorAll('a[href="assets/resume-ajay.pdf"], a[href="assets/resume.pdf"]').forEach(a => a.href = SITE_CONFIG.resumeUrl);
   const cForm = document.getElementById('contactForm');
   if (cForm) cForm.action = SITE_CONFIG.formspreeUrl;
   setHref('a[aria-label="GitHub"]', SITE_CONFIG.socials.github);
@@ -465,7 +464,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* ------------------------------------------------------------------------
-     2. Theme (Light Default / Dark), Direct Mute, & Cursor (Default / Themed)
+     2. Theme (Light Default / Dark) & Direct Mute
      ------------------------------------------------------------------------ */
   const themeToggle = document.getElementById('themeToggle');
   const themeIconSlot = document.getElementById('themeIconSlot');
@@ -484,15 +483,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function applyCursor(mode) {
-    const c = mode === 'themed' ? 'themed' : 'default';
-    localStorage.setItem('ap_final_cursor', c);
-    document.body.classList.toggle('themed-cursor', c === 'themed');
-    document.querySelectorAll('[data-cursor-choice]').forEach(b => {
-      b.classList.toggle('active', b.dataset.cursorChoice === c);
-    });
-  }
-
   function syncSoundUI() {
     const on = SoundFX.isEnabled();
     soundIconSlot.innerHTML = on ? ICONS.soundOn : ICONS.soundOff;
@@ -503,8 +493,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  try { localStorage.removeItem('ap_final_cursor'); } catch { }
   applyTheme(localStorage.getItem('ap_final_theme') || 'light');
-  applyCursor(localStorage.getItem('ap_final_cursor') || 'default');
   syncSoundUI();
 
   themeToggle.addEventListener('click', () => {
@@ -534,30 +524,19 @@ document.addEventListener('DOMContentLoaded', () => {
     SoundFX.play('click');
     applyTheme(b.dataset.themeChoice);
   }));
-  document.querySelectorAll('[data-cursor-choice]').forEach(b => b.addEventListener('click', () => {
-    SoundFX.play('click');
-    applyCursor(b.dataset.cursorChoice);
-  }));
   document.querySelectorAll('[data-sound-choice]').forEach(b => b.addEventListener('click', () => {
     SoundFX.setEnabled(b.dataset.soundChoice === 'on');
     syncSoundUI();
   }));
 
   /* ------------------------------------------------------------------------
-     3. Optional Smooth Themed Cursor + Hero Portrait Subtle Parallax
+     3. Hero Portrait Subtle Cursor Parallax
      ------------------------------------------------------------------------ */
-  const dot = document.getElementById('cursorDot');
-  const ring = document.getElementById('cursorRing');
   const heroImg = document.querySelector('.hero-portrait-img');
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let mx = -100, my = -100, rx = -100, ry = -100;
   let targetPx = 0, targetPy = 0, currPx = 0, currPy = 0;
 
   window.addEventListener('mousemove', (e) => {
-    mx = e.clientX;
-    my = e.clientY;
-    dot.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
-
     if (heroImg && !prefersReducedMotion && window.scrollY < 700) {
       targetPx = (e.clientX / window.innerWidth - 0.5) * -14;
       targetPy = (e.clientY / window.innerHeight - 0.5) * -10;
@@ -580,14 +559,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }, { passive: true });
 
   let lastFrameTime = performance.now();
-  (function tickCursor(now) {
+  (function tickHeroPortrait(now) {
     const dt = Math.min(Math.max((now - lastFrameTime) / 1000, 0), 0.05);
     lastFrameTime = now;
-
-    const ringEase = 1 - Math.exp(-dt * 10);
-    rx += (mx - rx) * ringEase;
-    ry += (my - ry) * ringEase;
-    ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
 
     if (heroImg && !prefersReducedMotion) {
       const imgEase = 1 - Math.exp(-dt * 2.2);
@@ -604,13 +578,8 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    requestAnimationFrame(tickCursor);
+    requestAnimationFrame(tickHeroPortrait);
   })(lastFrameTime);
-
-  document.addEventListener('mouseover', (e) => {
-    const hit = e.target.closest('a, button, input, textarea, .spot-card, .jump-char');
-    ring.classList.toggle('is-hover', Boolean(hit));
-  });
 
   /* ------------------------------------------------------------------------
      4. Magnetic Hover Effect on Buttons & Social Tiles

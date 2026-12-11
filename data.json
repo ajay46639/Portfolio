@@ -1,0 +1,178 @@
+{
+  "_schemaVersion": 1,
+  "meta": {
+    "title": "Ajay Prajapati — APCREATIONZ | Developer Portfolio",
+    "description": "Ajay Prajapati (APCREATIONZ) — Full-stack & mobile developer building fast web apps, 3D projection simulators, and local-network tools.",
+    "author": "Ajay Prajapati",
+    "canonicalUrl": "https://ajay46639.github.io/AI-Created-PortFolio/"
+  },
+  "brand": {
+    "name": "APCREATIONZ",
+    "logo": "assets/logo.png",
+    "favicon": "assets/favicon.png",
+    "navLinks": [
+      {
+        "label": "Projects",
+        "href": "#projects"
+      },
+      {
+        "label": "Get in Touch",
+        "href": "#contact"
+      }
+    ]
+  },
+  "hero": {
+    "eyebrow": "AJAY PRAJAPATI · FULL-STACK & MOBILE BUILDER",
+    "headlineLines": [
+      {
+        "text": "Engineering",
+        "accent": false
+      },
+      {
+        "text": "interfaces with",
+        "accent": false
+      },
+      {
+        "text": "momentum.",
+        "accent": true
+      }
+    ],
+    "bio": "Building fast web platforms, 3D geometry simulators, and synchronized local-network apps — crafted with clean architecture and tactile motion.",
+    "portrait": "assets/profile.jpg",
+    "primaryCta": {
+      "label": "Explore Projects",
+      "href": "#projects"
+    },
+    "secondaryCta": {
+      "label": "Resume PDF",
+      "href": "assets/resume-ajay.pdf"
+    },
+    "locationLine": "Based in Indore, India · B.Tech CSE (Data Science)",
+    "scrollCue": {
+      "label": "Scroll",
+      "href": "#projects"
+    }
+  },
+  "projectsSection": {
+    "eyebrow": "SELECTED WORK",
+    "title": "Projects",
+    "searchPlaceholder": "Search by name, stack, or keyword..."
+  },
+  "projects": [
+    {
+      "id": "01",
+      "title": "QuickDrop Bucket",
+      "category": "Web",
+      "year": "2026",
+      "stack": "Next.js 15 · TypeScript · Supabase",
+      "summary": "Ephemeral file-sharing and shared clipboard with QR buckets, per-bucket PINs, and daily auto-expiry.",
+      "image": "assets/projects/quickdrop.svg",
+      "liveUrl": "https://quickdrop-bucket.vercel.app",
+      "repoUrl": "https://github.com/ajay46639/quickdrop-bucket"
+    },
+    {
+      "id": "02",
+      "title": "EngiView 3D",
+      "category": "Web",
+      "year": "2026",
+      "stack": "React 18 · Three.js · TypeScript",
+      "summary": "Interactive 3D & orthographic engineering graphics projection simulator following BIS SP:46 conventions.",
+      "image": "assets/projects/engiview.svg",
+      "liveUrl": "https://eg-simulator.vercel.app",
+      "repoUrl": "https://github.com/ajay46639/EG-simulator"
+    },
+    {
+      "id": "03",
+      "title": "SyncWave",
+      "category": "Systems",
+      "year": "2026",
+      "stack": "Python · FastAPI · WebSockets",
+      "summary": "Local-network multi-device synchronized audio player with master controller and sub-second resync.",
+      "image": "assets/projects/syncwave.svg",
+      "liveUrl": "https://github.com/ajay46639/syncwave",
+      "repoUrl": "https://github.com/ajay46639/syncwave"
+    },
+    {
+      "id": "04",
+      "title": "Dots & Boxes LAN",
+      "category": "Mobile",
+      "year": "2026",
+      "stack": "Kotlin · Ktor · FastAPI · WebSockets",
+      "summary": "Local Wi-Fi multiplayer strategy game with authoritative turn timers and standalone Android APK host.",
+      "image": "assets/projects/dotsboxes.svg",
+      "liveUrl": "https://github.com/ajay46639/dots-and-boxes-apk",
+      "repoUrl": "https://github.com/ajay46639/dots-and-boxes-apk"
+    },
+    {
+      "id": "05",
+      "title": "PhotoVault",
+      "category": "Mobile",
+      "year": "2026",
+      "stack": "Kotlin · Jetpack Compose · Drive API",
+      "summary": "Android gallery and deduplicated backup manager consolidating media across multiple Google Drive accounts.",
+      "image": "assets/projects/photovault.svg",
+      "liveUrl": "https://github.com/ajay46639/photovault",
+      "repoUrl": "https://github.com/ajay46639/photovault"
+    },
+    {
+      "id": "06",
+      "title": "Core REST Engine",
+      "category": "Systems",
+      "year": "2026",
+      "stack": "Node.js · Express 5 · PostgreSQL",
+      "summary": "Structured full-stack REST API with relational schema migrations, token auth, and query validation.",
+      "image": "assets/projects/restapi.svg",
+      "liveUrl": "https://github.com/ajay46639",
+      "repoUrl": "https://github.com/ajay46639"
+    }
+  ],
+  "contact": {
+    "eyebrow": "GET IN TOUCH",
+    "title": "Let's build something great.",
+    "description": "Have an idea, internship, or engineering project in mind? Reach out through any platform below or send a direct message.",
+    "formspreeUrl": "https://formspree.io/f/xzdwkqvg",
+    "submitLabel": "Send Message",
+    "socials": [
+      {
+        "platform": "github",
+        "label": "GitHub",
+        "url": "https://github.com/ajay46639"
+      },
+      {
+        "platform": "linkedin",
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/in/ajay-prajapati-46639hp369"
+      },
+      {
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://www.instagram.com/justajayh/"
+      },
+      {
+        "platform": "email",
+        "label": "Email",
+        "url": "mailto:ajay259prajapati@gmail.com"
+      }
+    ]
+  },
+  "footer": {
+    "wordmarkName": "Ajay Prajapati",
+    "copyright": "© 2026 Ajay Prajapati · APCREATIONZ",
+    "tagline": "Designed & engineered with smooth motion",
+    "links": [
+      {
+        "label": "GitHub ↗",
+        "url": "https://github.com/ajay46639"
+      },
+      {
+        "label": "LinkedIn ↗",
+        "url": "https://www.linkedin.com/in/ajay-prajapati-46639hp369"
+      },
+      {
+        "label": "Resume ↗",
+        "url": "assets/resume-ajay.pdf"
+      }
+    ]
+  },
+  "customFields": {}
+}

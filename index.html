@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=5" />
 </head>
 <body>
   <!-- First-Load Logo Reveal Curtain -->
@@ -66,7 +66,7 @@
           <span class="icon-slot" id="themeIconSlot"></span>
         </button>
 
-        <!-- Settings Popover (Cursor Mode: Default vs Themed) -->
+        <!-- Settings Popover (Theme & Audio Effects) -->
         <div class="settings-wrap">
           <button id="settingsToggle" class="icon-btn" type="button" aria-label="Settings" aria-expanded="false" title="Settings">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -77,13 +77,6 @@
               <div class="seg-control">
                 <button type="button" data-theme-choice="light">Light</button>
                 <button type="button" data-theme-choice="dark">Dark</button>
-              </div>
-            </div>
-            <div class="set-group">
-              <span class="set-label">Cursor</span>
-              <div class="seg-control">
-                <button type="button" data-cursor-choice="default">Default</button>
-                <button type="button" data-cursor-choice="themed">Themed</button>
               </div>
             </div>
             <div class="set-group">
@@ -132,7 +125,7 @@
             <span>Explore Projects</span>
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5v9M4 8.5l4 4 4-4"/></svg>
           </a>
-          <a href="assets/resume.pdf" target="_blank" rel="noopener noreferrer" class="btn-secondary magnetic">
+          <a href="assets/resume-ajay.pdf" target="_blank" rel="noopener noreferrer" class="btn-secondary magnetic">
             <span>Resume PDF</span>
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11.5L11.5 4.5M5.5 4.5H11.5V10.5"/></svg>
           </a>
@@ -255,7 +248,7 @@
         <div class="footer-pills">
           <a href="https://github.com/ajay46639" target="_blank" rel="noopener noreferrer" class="footer-pill magnetic">GitHub ↗</a>
           <a href="https://www.linkedin.com/in/ajay-prajapati-46639hp369" target="_blank" rel="noopener noreferrer" class="footer-pill magnetic">LinkedIn ↗</a>
-          <a href="assets/resume.pdf" target="_blank" rel="noopener noreferrer" class="footer-pill magnetic">Resume ↗</a>
+          <a href="assets/resume-ajay.pdf" target="_blank" rel="noopener noreferrer" class="footer-pill magnetic">Resume ↗</a>
         </div>
         <button id="backToTop" class="back-top-pill magnetic" type="button">↑ Back to top</button>
       </div>
@@ -270,10 +263,7 @@
     </div>
   </footer>
 
-  <!-- Optional Themed Cursor (OFF by default — toggle in Settings) -->
-  <div id="cursorDot" class="cursor-dot" aria-hidden="true"></div>
-  <div id="cursorRing" class="cursor-ring" aria-hidden="true"></div>
-
-  <script src="script.js?v=4"></script>
+  <script src="script.js?v=5"></script>
+  <script src="cms-sync.js?v=1"></script>
 </body>
 </html>
