@@ -21,7 +21,7 @@
 </head>
 <body>
   <!-- First-Load Logo Reveal Curtain -->
-  <div id="preloader" class="preloader" aria-hidden="true">
+  <div id="preloader" class="preloader">
     <div class="preloader-inner">
       <div class="preloader-logo-wrap">
         <img src="assets/logo.png" alt="APCREATIONZ" class="preloader-logo" />
@@ -30,7 +30,13 @@
         <span>A</span><span>P</span><span>C</span><span>R</span><span>E</span><span>A</span><span>T</span><span>I</span><span>O</span><span>N</span><span>Z</span>
       </div>
       <div class="preloader-burst" aria-hidden="true"></div>
-      <div class="preloader-bar"><div class="preloader-fill"></div></div>
+      <div class="preloader-action-slot">
+        <button type="button" id="enterSiteBtn" class="preloader-enter-btn">
+          <span>ENTER</span>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8h9M8.5 4l4 4-4 4"/></svg>
+        </button>
+        <div class="preloader-bar"><div class="preloader-fill"></div></div>
+      </div>
     </div>
   </div>
 
@@ -264,12 +270,6 @@
       </div>
     </div>
   </footer>
-
-  <!-- Autoplay Fallback Hint (shown only if browser blocks audio until tap/click) -->
-  <button id="audioUnlockHint" class="audio-unlock-hint" type="button" aria-label="Tap to enable sound and background music">
-    <span class="pulse-dot"></span>
-    <span>Tap anywhere for sound &amp; BGM</span>
-  </button>
 
   <!-- Optional Themed Cursor (OFF by default — toggle in Settings) -->
   <div id="cursorDot" class="cursor-dot" aria-hidden="true"></div>

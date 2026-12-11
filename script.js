@@ -125,8 +125,8 @@ const SoundFX = (() => {
   let enabled = true;
   try { localStorage.removeItem('ap_final_sound'); } catch { }
   let siteLaunched = false;
-  let launchStarted = false;
   let bgmStarted = false;
+  let bgmPrimed = false;
 
   const launchAudio = new Audio(LAUNCH_TIMING.src);
   launchAudio.preload = 'auto';
@@ -140,12 +140,6 @@ const SoundFX = (() => {
   const BGM_TARGET_VOL = 0.38;
   let bgmFadeRaf = null;
   let bgmDelayTimer = null;
-  let onBlockedChange = null;
-  let unlocking = false;
-
-  function setHintVisible(show) {
-    if (typeof onBlockedChange === 'function') onBlockedChange(Boolean(show));
-  }
 
   function ensure() {
     if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -198,100 +192,59 @@ const SoundFX = (() => {
     bgmAudio.volume = 0;
     bgmAudio.play().then(() => {
       bgmStarted = true;
-      setHintVisible(false);
       fadeVolume(0, BGM_TARGET_VOL, durationMs);
-    }).catch(() => {
-      setHintVisible(true);
-    });
+    }).catch(() => { });
   }
 
   function startBgmAfterLaunch(delayMs = LAUNCH_TIMING.bgmDelayMs) {
     if (bgmDelayTimer) clearTimeout(bgmDelayTimer);
-    if (bgmStarted && !bgmAudio.paused) return;
-    bgmAudio.pause();
-    bgmAudio.currentTime = 0;
-    bgmStarted = false;
     if (!enabled) return;
     bgmDelayTimer = setTimeout(() => {
       bgmDelayTimer = null;
-      fadeInBgm(1600);
+      if (!enabled) return;
+      if (bgmPrimed && !bgmAudio.paused) {
+        bgmAudio.currentTime = 0;
+        bgmAudio.muted = false;
+        bgmStarted = true;
+        fadeVolume(0, BGM_TARGET_VOL, 1600);
+      } else {
+        bgmAudio.currentTime = 0;
+        fadeInBgm(1600);
+      }
     }, delayMs);
   }
 
   function stopAllMedia() {
     clearTimers();
-    unlocking = false;
+    bgmPrimed = false;
     stopAudio(launchAudio);
     bgmAudio.pause();
-    setHintVisible(false);
   }
 
-  function startLaunchSound() {
+  // Called synchronously inside the ENTER click gesture to unlock WebAudio, launch SFX, and BGM
+  function beginLaunch() {
     if (!enabled) return;
+    try { ensure(); } catch { }
     stopAudio(launchAudio);
-    launchAudio.play().then(() => {
-      launchStarted = true;
+    launchAudio.play().catch(() => { });
+
+    bgmAudio.muted = true;
+    bgmAudio.volume = 0;
+    bgmAudio.currentTime = 0;
+    bgmAudio.play().then(() => {
+      if (!enabled) {
+        bgmAudio.pause();
+        return;
+      }
+      bgmPrimed = true;
     }).catch(() => {
-      setHintVisible(true);
+      bgmPrimed = false;
     });
   }
 
   function markSiteLaunched() {
     siteLaunched = true;
-    if (!bgmStarted) {
-      startBgmAfterLaunch(LAUNCH_TIMING.bgmDelayMs);
-    }
-  }
-
-  // Unlock both SFX and BGM synchronously inside a real user gesture (works on live HTTPS desktop + mobile)
-  function unlockOnGesture() {
-    if (!enabled) return true;
-    try { ensure(); } catch { }
-    if (bgmStarted && !bgmAudio.paused) {
-      setHintVisible(false);
-      return true;
-    }
-    if (unlocking) return false;
-    unlocking = true;
-
-    if (bgmDelayTimer) {
-      clearTimeout(bgmDelayTimer);
-      bgmDelayTimer = null;
-    }
-
-    const needLaunch = !launchStarted;
-    if (needLaunch) {
-      stopAudio(launchAudio);
-      launchAudio.play().then(() => {
-        launchStarted = true;
-      }).catch(() => { });
-    }
-
-    // Start BGM synchronously inside the same user gesture (muted briefly if launch SFX just started)
-    bgmAudio.muted = needLaunch;
-    bgmAudio.volume = 0;
-    bgmAudio.currentTime = 0;
-    bgmAudio.play().then(() => {
-      unlocking = false;
-      bgmStarted = true;
-      setHintVisible(false);
-      if (needLaunch) {
-        bgmDelayTimer = setTimeout(() => {
-          bgmDelayTimer = null;
-          if (!enabled) { bgmAudio.pause(); return; }
-          bgmAudio.currentTime = 0;
-          bgmAudio.muted = false;
-          fadeVolume(0, BGM_TARGET_VOL, 1600);
-        }, 450);
-      } else {
-        bgmAudio.muted = false;
-        fadeVolume(0, BGM_TARGET_VOL, 1400);
-      }
-    }).catch(() => {
-      unlocking = false;
-      setHintVisible(true);
-    });
-    return bgmStarted;
+    startBgmAfterLaunch(LAUNCH_TIMING.bgmDelayMs);
   }
 
   function play(type = 'click', pitchIndex = 0) {
@@ -381,11 +334,8 @@ const SoundFX = (() => {
 
   return {
     play,
-    startLaunchSound,
+    beginLaunch,
     markSiteLaunched,
-    unlockOnGesture,
-    setBlockedListener: (fn) => { onBlockedChange = fn; },
-    isBgmPlaying: () => bgmStarted && !bgmAudio.paused,
     isEnabled: () => enabled,
     setEnabled: (val) => {
       enabled = Boolean(val);
@@ -421,49 +371,51 @@ document.addEventListener('DOMContentLoaded', () => {
   setHref('a[aria-label="Email"]', SITE_CONFIG.socials.email);
 
   /* ------------------------------------------------------------------------
-     1. Preloader Curtain & Synchronized Launch SFX + BGM
+     1. Preloader Curtain (ENTER Click Gate -> Synchronized Launch SFX + BGM)
      ------------------------------------------------------------------------ */
   const preloader = document.getElementById('preloader');
-  const unlockHint = document.getElementById('audioUnlockHint');
+  const enterSiteBtn = document.getElementById('enterSiteBtn');
+  let launched = false;
 
-  SoundFX.setBlockedListener((show) => {
-    if (unlockHint) unlockHint.classList.toggle('is-visible', show && SoundFX.isEnabled());
-  });
+  function triggerSiteLaunch() {
+    if (launched) return;
+    launched = true;
 
-  if (preloader) {
-    preloader.style.setProperty('--load-dur', `${LAUNCH_TIMING.releaseMs}ms`);
-    preloader.classList.add('is-launching');
-  }
+    SoundFX.beginLaunch();
 
-  SoundFX.startLaunchSound();
-
-  function handleAudioUnlock(e) {
-    // Do not hijack when user clicks mute controls directly
-    if (e.target && e.target.closest && e.target.closest('#soundToggle, [data-sound-choice]')) return;
-    SoundFX.unlockOnGesture();
-    if (SoundFX.isBgmPlaying()) {
-      window.removeEventListener('click', handleAudioUnlock, true);
-      window.removeEventListener('touchend', handleAudioUnlock, true);
-      window.removeEventListener('keydown', handleAudioUnlock, true);
+    if (preloader) {
+      preloader.style.setProperty('--load-dur', `${LAUNCH_TIMING.releaseMs}ms`);
+      preloader.classList.add('is-launching');
     }
+
+    setTimeout(() => {
+      if (preloader) preloader.classList.add('is-releasing');
+    }, LAUNCH_TIMING.releaseMs);
+
+    setTimeout(() => {
+      if (preloader) {
+        preloader.classList.add('is-done');
+        preloader.setAttribute('aria-hidden', 'true');
+      }
+      document.body.classList.add('site-ready');
+      SoundFX.markSiteLaunched();
+    }, LAUNCH_TIMING.revealMs);
   }
-  window.addEventListener('click', handleAudioUnlock, { capture: true, passive: true });
-  window.addEventListener('touchend', handleAudioUnlock, { capture: true, passive: true });
-  window.addEventListener('keydown', handleAudioUnlock, { capture: true, passive: true });
 
-  unlockHint?.addEventListener('click', () => {
-    SoundFX.unlockOnGesture();
-  });
+  enterSiteBtn?.addEventListener('click', triggerSiteLaunch);
 
-  setTimeout(() => {
-    if (preloader) preloader.classList.add('is-releasing');
-  }, LAUNCH_TIMING.releaseMs);
-
-  setTimeout(() => {
-    if (preloader) preloader.classList.add('is-done');
-    document.body.classList.add('site-ready');
-    SoundFX.markSiteLaunched();
-  }, LAUNCH_TIMING.revealMs);
+  const onEnterKey = (e) => {
+    if (launched) {
+      window.removeEventListener('keydown', onEnterKey);
+      return;
+    }
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      window.removeEventListener('keydown', onEnterKey);
+      triggerSiteLaunch();
+    }
+  };
+  window.addEventListener('keydown', onEnterKey);
 
   document.getElementById('brandHome')?.addEventListener('click', () => {
     SoundFX.replayLaunch();
