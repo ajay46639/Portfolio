@@ -45,7 +45,7 @@
     },
     "secondaryCta": {
       "label": "Resume PDF",
-      "href": "assets/resume.pdf"
+      "href": "assets/resume-ajay.pdf"
     },
     "locationLine": "Based in Indore, India · B.Tech CSE (Data Science)",
     "scrollCue": {
@@ -170,7 +170,7 @@
       },
       {
         "label": "Resume ↗",
-        "url": "assets/resume.pdf"
+        "url": "assets/resume-ajay.pdf"
       }
     ]
   },
