@@ -83,6 +83,17 @@
     },
     {
       "id": "03",
+      "title": "PhotoVault",
+      "category": "Mobile , Web",
+      "year": "2026",
+      "stack": "Kotlin · Jetpack Compose · Drive API",
+      "summary": "Android gallery and deduplicated backup manager consolidating media across multiple Google Drive accounts.",
+      "image": "assets/projects/photovault-project.png",
+      "liveUrl": "https://photovault-lake.vercel.app/",
+      "repoUrl": "https://github.com/ajay46639/photovault"
+    },
+    {
+      "id": "03",
       "title": "SyncWave",
       "category": "Systems",
       "year": "2026",
@@ -102,17 +113,6 @@
       "image": "assets/projects/dotsboxes.svg",
       "liveUrl": "https://github.com/ajay46639/dots-and-boxes-apk",
       "repoUrl": "https://github.com/ajay46639/dots-and-boxes-apk"
-    },
-    {
-      "id": "05",
-      "title": "PhotoVault",
-      "category": "Mobile",
-      "year": "2026",
-      "stack": "Kotlin · Jetpack Compose · Drive API",
-      "summary": "Android gallery and deduplicated backup manager consolidating media across multiple Google Drive accounts.",
-      "image": "assets/projects/photovault.svg",
-      "liveUrl": "https://github.com/ajay46639/photovault",
-      "repoUrl": "https://github.com/ajay46639/photovault"
     },
     {
       "id": "06",
