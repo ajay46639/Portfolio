@@ -60,6 +60,17 @@
   },
   "projects": [
     {
+      "id": "03",
+      "title": "PhotoVault",
+      "category": "Mobile , Web",
+      "year": "2026",
+      "stack": "Kotlin · Jetpack Compose · Drive API",
+      "summary": "Android gallery and deduplicated backup manager consolidating media across multiple Google Drive accounts.",
+      "image": "assets/projects/photovault-project.png",
+      "liveUrl": "https://photovault-lake.vercel.app/",
+      "repoUrl": "https://github.com/ajay46639/photovault"
+    },
+    {
       "id": "07",
       "title": "Desktop Cat",
       "category": "System",
@@ -93,23 +104,12 @@
       "repoUrl": "https://github.com/ajay46639/EG-simulator"
     },
     {
-      "id": "03",
-      "title": "PhotoVault",
-      "category": "Mobile , Web",
-      "year": "2026",
-      "stack": "Kotlin · Jetpack Compose · Drive API",
-      "summary": "Android gallery and deduplicated backup manager consolidating media across multiple Google Drive accounts.",
-      "image": "assets/projects/photovault-project.png",
-      "liveUrl": "https://photovault-lake.vercel.app/",
-      "repoUrl": "https://github.com/ajay46639/photovault"
-    },
-    {
       "id": "04",
       "title": "Dots & Boxes LAN",
       "category": "Mobile",
       "year": "2026",
       "stack": "Kotlin · Ktor · FastAPI · WebSockets",
-      "summary": "Local Wi-Fi multiplayer strategy game with authoritative turn timers and standalone Android APK host.",
+      "summary": "Project Comming Soon !",
       "image": "assets/projects/dotsboxes.svg",
       "liveUrl": "https://github.com/ajay46639/dots-and-boxes-apk",
       "repoUrl": "https://github.com/ajay46639/dots-and-boxes-apk"
@@ -120,7 +120,7 @@
       "category": "Systems",
       "year": "2026",
       "stack": "Python · FastAPI · WebSockets",
-      "summary": "Local-network multi-device synchronized audio player with master controller and sub-second resync.",
+      "summary": "Project Comming Soon !",
       "image": "assets/projects/syncwave.svg",
       "liveUrl": "https://github.com/ajay46639/syncwave",
       "repoUrl": "https://github.com/ajay46639/syncwave"
@@ -131,7 +131,7 @@
       "category": "Systems",
       "year": "2026",
       "stack": "Node.js · Express 5 · PostgreSQL",
-      "summary": "Structured full-stack REST API with relational schema migrations, token auth, and query validation.",
+      "summary": "Project Comming Soon !",
       "image": "assets/projects/restapi.svg",
       "liveUrl": "https://github.com/ajay46639",
       "repoUrl": "https://github.com/ajay46639"
