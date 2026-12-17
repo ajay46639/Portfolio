@@ -60,6 +60,17 @@
   },
   "projects": [
     {
+      "id": "07",
+      "title": "Desktop Cat",
+      "category": "System",
+      "year": "2026",
+      "stack": " C# (Win32 + GDI+)",
+      "summary": "Marmalade is a lightweight Windows desktop companion built with C#, GDI+, and Win32 APIs, compiled into a standalone .exe with no third-party dependencies. It treats your desktop as home and open windows as separate rooms—hiding with minimized windows, climbing and hanging from window edges, tracking and pouncing on your cursor, and playing with desktop icons—while adding natural synthesized cat voices, fullscreen auto-pause, and a hover tag showing live CPU and RAM usage.",
+      "image": "assets/projects/desktop-cat.png",
+      "liveUrl": "https://github.com/ajay46639/desktop-cat",
+      "repoUrl": "https://github.com/ajay46639/desktop-cat"
+    },
+    {
       "id": "01",
       "title": "QuickDrop Bucket",
       "category": "Web",
@@ -93,17 +104,6 @@
       "repoUrl": "https://github.com/ajay46639/photovault"
     },
     {
-      "id": "03",
-      "title": "SyncWave",
-      "category": "Systems",
-      "year": "2026",
-      "stack": "Python · FastAPI · WebSockets",
-      "summary": "Local-network multi-device synchronized audio player with master controller and sub-second resync.",
-      "image": "assets/projects/syncwave.svg",
-      "liveUrl": "https://github.com/ajay46639/syncwave",
-      "repoUrl": "https://github.com/ajay46639/syncwave"
-    },
-    {
       "id": "04",
       "title": "Dots & Boxes LAN",
       "category": "Mobile",
@@ -113,6 +113,17 @@
       "image": "assets/projects/dotsboxes.svg",
       "liveUrl": "https://github.com/ajay46639/dots-and-boxes-apk",
       "repoUrl": "https://github.com/ajay46639/dots-and-boxes-apk"
+    },
+    {
+      "id": "03",
+      "title": "SyncWave",
+      "category": "Systems",
+      "year": "2026",
+      "stack": "Python · FastAPI · WebSockets",
+      "summary": "Local-network multi-device synchronized audio player with master controller and sub-second resync.",
+      "image": "assets/projects/syncwave.svg",
+      "liveUrl": "https://github.com/ajay46639/syncwave",
+      "repoUrl": "https://github.com/ajay46639/syncwave"
     },
     {
       "id": "06",
