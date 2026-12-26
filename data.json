@@ -60,29 +60,29 @@
   },
   "projects": [
     {
-      "id": "03",
+      "id": "01",
       "title": "PhotoVault",
       "category": "Mobile , Web",
       "year": "2026",
       "stack": "Kotlin · Jetpack Compose · Drive API",
       "summary": "Android gallery and deduplicated backup manager consolidating media across multiple Google Drive accounts.",
-      "image": "assets/projects/photovault-project.png",
+      "image": "assets/projects/photovault-project-img.png",
       "liveUrl": "https://photovault-lake.vercel.app/",
       "repoUrl": "https://github.com/ajay46639/photovault"
     },
     {
-      "id": "07",
+      "id": "02",
       "title": "Desktop Cat",
       "category": "System",
       "year": "2026",
       "stack": " C# (Win32 + GDI+)",
-      "summary": "Marmalade is a lightweight Windows desktop companion built with C#, GDI+, and Win32 APIs, compiled into a standalone .exe with no third-party dependencies. It treats your desktop as home and open windows as separate rooms—hiding with minimized windows, climbing and hanging from window edges, tracking and pouncing on your cursor, and playing with desktop icons—while adding natural synthesized cat voices, fullscreen auto-pause, and a hover tag showing live CPU and RAM usage.",
+      "summary": "🐱 Minky — Native Windows Desktop Cat\nA lightweight, zero-dependency orange tabby desktop companion written in pure C# (Win32 + GDI+) that lives on your Windows 10/11 desktop, treats open windows as real rooms, chases your cursor, hops across desktop icons, and naps along your taskbar.",
       "image": "assets/projects/desktop-cat.png",
       "liveUrl": "https://github.com/ajay46639/desktop-cat",
       "repoUrl": "https://github.com/ajay46639/desktop-cat"
     },
     {
-      "id": "01",
+      "id": "03",
       "title": "QuickDrop Bucket",
       "category": "Web",
       "year": "2026",
@@ -93,7 +93,7 @@
       "repoUrl": "https://github.com/ajay46639/quickdrop"
     },
     {
-      "id": "02",
+      "id": "04",
       "title": "EngiView 3D",
       "category": "Web",
       "year": "2026",
@@ -104,7 +104,7 @@
       "repoUrl": "https://github.com/ajay46639/EG-simulator"
     },
     {
-      "id": "04",
+      "id": "05",
       "title": "Dots & Boxes LAN",
       "category": "Mobile",
       "year": "2026",
@@ -115,7 +115,7 @@
       "repoUrl": "https://github.com/ajay46639/dots-and-boxes-apk"
     },
     {
-      "id": "03",
+      "id": "06",
       "title": "SyncWave",
       "category": "Systems",
       "year": "2026",
@@ -126,7 +126,7 @@
       "repoUrl": "https://github.com/ajay46639/syncwave"
     },
     {
-      "id": "06",
+      "id": "07",
       "title": "Core REST Engine",
       "category": "Systems",
       "year": "2026",
