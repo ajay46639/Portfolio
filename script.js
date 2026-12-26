@@ -470,17 +470,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const themeIconSlot = document.getElementById('themeIconSlot');
   const soundToggle = document.getElementById('soundToggle');
   const soundIconSlot = document.getElementById('soundIconSlot');
-  const settingsToggle = document.getElementById('settingsToggle');
-  const settingsPanel = document.getElementById('settingsPanel');
 
   function applyTheme(mode) {
     const t = mode === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', t);
     localStorage.setItem('ap_final_theme', t);
     themeIconSlot.innerHTML = t === 'dark' ? ICONS.sun : ICONS.moon;
-    document.querySelectorAll('[data-theme-choice]').forEach(b => {
-      b.classList.toggle('active', b.dataset.themeChoice === t);
-    });
   }
 
   function syncSoundUI() {
@@ -488,9 +483,6 @@ document.addEventListener('DOMContentLoaded', () => {
     soundIconSlot.innerHTML = on ? ICONS.soundOn : ICONS.soundOff;
     soundToggle.classList.toggle('is-active', on);
     soundToggle.title = on ? 'Sound FX: On (click to mute)' : 'Sound FX: Muted (click to unmute)';
-    document.querySelectorAll('[data-sound-choice]').forEach(b => {
-      b.classList.toggle('active', b.dataset.soundChoice === (on ? 'on' : 'off'));
-    });
   }
 
   try { localStorage.removeItem('ap_final_cursor'); } catch { }
@@ -507,27 +499,6 @@ document.addEventListener('DOMContentLoaded', () => {
     SoundFX.setEnabled(!SoundFX.isEnabled());
     syncSoundUI();
   });
-
-  settingsToggle.addEventListener('click', (e) => {
-    e.stopPropagation();
-    SoundFX.play('click');
-    const open = settingsPanel.classList.toggle('open');
-    settingsToggle.setAttribute('aria-expanded', String(open));
-  });
-  settingsPanel.addEventListener('click', e => e.stopPropagation());
-  document.addEventListener('click', () => {
-    settingsPanel.classList.remove('open');
-    settingsToggle.setAttribute('aria-expanded', 'false');
-  });
-
-  document.querySelectorAll('[data-theme-choice]').forEach(b => b.addEventListener('click', () => {
-    SoundFX.play('click');
-    applyTheme(b.dataset.themeChoice);
-  }));
-  document.querySelectorAll('[data-sound-choice]').forEach(b => b.addEventListener('click', () => {
-    SoundFX.setEnabled(b.dataset.soundChoice === 'on');
-    syncSoundUI();
-  }));
 
   /* ------------------------------------------------------------------------
      3. Hero Portrait Subtle Cursor Parallax
