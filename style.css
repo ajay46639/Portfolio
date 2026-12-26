@@ -829,7 +829,7 @@ body.site-ready .line-mask:nth-child(3) .line-rise {
 .spot-card {
   position: relative;
   background: var(--surface);
-  border: 1.5px solid var(--card-border);
+  border: 2px solid var(--card-border);
   border-radius: 22px;
   box-shadow: var(--card-shadow);
   overflow: hidden;

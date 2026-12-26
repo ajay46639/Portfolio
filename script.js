@@ -113,8 +113,8 @@ const ICONS = {
    ========================================================================== */
 const LAUNCH_TIMING = {
   src: 'assets/sfx/launch-fx-3.mp3',
-  revealMs: 750,
-  bgmDelayMs: 1850
+  revealMs: 1120,
+  bgmDelayMs: 1450
 };
 
 const SoundFX = (() => {
