@@ -105,6 +105,17 @@
     },
     {
       "id": "05",
+      "title": "SyncWave",
+      "category": "Systems",
+      "year": "2026",
+      "stack": "Python · FastAPI · WebSockets",
+      "summary": "Low-latency, multi-device synchronized audio playback over your local Wi-Fi / LAN.\nNo cloud, no accounts, no laggy browser streaming — just preload into RAM and play in lockstep on the hardware audio clock.",
+      "image": "assets/projects/syncwave-project.png",
+      "liveUrl": "https://github.com/ajay46639/syncwave",
+      "repoUrl": "https://github.com/ajay46639/syncwave"
+    },
+    {
+      "id": "06",
       "title": "Dots & Boxes LAN",
       "category": "Mobile",
       "year": "2026",
@@ -113,17 +124,6 @@
       "image": "assets/projects/dotsboxes.svg",
       "liveUrl": "https://github.com/ajay46639/dots-and-boxes-apk",
       "repoUrl": "https://github.com/ajay46639/dots-and-boxes-apk"
-    },
-    {
-      "id": "06",
-      "title": "SyncWave",
-      "category": "Systems",
-      "year": "2026",
-      "stack": "Python · FastAPI · WebSockets",
-      "summary": "Project Comming Soon !",
-      "image": "assets/projects/syncwave.svg",
-      "liveUrl": "https://github.com/ajay46639/syncwave",
-      "repoUrl": "https://github.com/ajay46639/syncwave"
     },
     {
       "id": "07",
