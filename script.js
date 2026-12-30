@@ -809,6 +809,31 @@ document.addEventListener('DOMContentLoaded', () => {
     wordmark.appendChild(span);
   });
 
+  // Mobile-only: play automatic jumping wave when footer scrolls into view
+  if (wordmark && 'IntersectionObserver' in window) {
+    let lastWaveAt = 0;
+    const playWordmarkWave = () => {
+      if (!mobileProjectsMQ.matches) return;
+      const now = performance.now();
+      if (now - lastWaveAt < 2800) return;
+      lastWaveAt = now;
+      const letters = wordmark.querySelectorAll('.jump-char:not(.is-space)');
+      letters.forEach((span, idx) => {
+        setTimeout(() => {
+          span.classList.add('is-jumping');
+          clearTimeout(span._t);
+          span._t = setTimeout(() => span.classList.remove('is-jumping'), 460);
+        }, idx * 70);
+      });
+    };
+    const wordmarkObs = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) playWordmarkWave();
+      });
+    }, { threshold: 0.35 });
+    wordmarkObs.observe(wordmark);
+  }
+
   /* ------------------------------------------------------------------------
      7. Smooth Anchor Scroll, Scroll Progress, Back-to-Top & Formspree Submit
      ------------------------------------------------------------------------ */
