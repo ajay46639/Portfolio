@@ -572,6 +572,140 @@ document.addEventListener('DOMContentLoaded', () => {
   })(lastFrameTime);
 
   /* ------------------------------------------------------------------------
+     3b. Hero Dot-Matrix Minimal Auto Plane Wave + Cursor Interaction
+     ------------------------------------------------------------------------ */
+  const dotMatrixWrap = document.querySelector('.hero-dot-matrix');
+  const dotCanvas = document.getElementById('heroDotsCanvas');
+  if (dotMatrixWrap && dotCanvas) {
+    const dctx = dotCanvas.getContext('2d');
+    const heroEl = document.querySelector('.ribbon-hero');
+    if (dctx && heroEl) {
+      dotMatrixWrap.classList.add('has-dot-canvas');
+
+      let cw = 0;
+      let ch = 0;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let heroVisible = true;
+      let pointerActive = false;
+      let pointerStrength = 0;
+      let targetMx = -999;
+      let targetMy = -999;
+      let currMx = -999;
+      let currMy = -999;
+
+      const sizeDotCanvas = () => {
+        const rect = dotMatrixWrap.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cw = Math.max(1, rect.width);
+        ch = Math.max(1, rect.height);
+        dotCanvas.width = Math.round(cw * dpr);
+        dotCanvas.height = Math.round(ch * dpr);
+      };
+
+      sizeDotCanvas();
+      window.addEventListener('resize', sizeDotCanvas, { passive: true });
+      if (typeof ResizeObserver === 'function') {
+        new ResizeObserver(sizeDotCanvas).observe(dotMatrixWrap);
+      }
+
+      const updatePointer = (clientX, clientY) => {
+        const r = dotMatrixWrap.getBoundingClientRect();
+        const lx = clientX - r.left;
+        const ly = clientY - r.top;
+        if (lx >= -100 && lx <= r.width + 120 && ly >= -90 && ly <= r.height + 90) {
+          if (!pointerActive) {
+            currMx = lx;
+            currMy = ly;
+          }
+          targetMx = lx;
+          targetMy = ly;
+          pointerActive = true;
+        } else {
+          pointerActive = false;
+        }
+      };
+
+      heroEl.addEventListener('mousemove', (e) => updatePointer(e.clientX, e.clientY), { passive: true });
+      heroEl.addEventListener('mouseleave', () => { pointerActive = false; }, { passive: true });
+      heroEl.addEventListener('touchmove', (e) => {
+        if (e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      heroEl.addEventListener('touchend', () => { pointerActive = false; }, { passive: true });
+
+      const heroVisObs = new IntersectionObserver((entries) => {
+        heroVisible = entries[0] ? entries[0].isIntersecting : true;
+      }, { threshold: 0.02 });
+      heroVisObs.observe(heroEl);
+
+      const spacing = 14;
+      const influenceRadius = 90;
+      const startTime = performance.now();
+
+      (function renderDotWave(now) {
+        if (heroVisible && !document.hidden) {
+          const t = (now - startTime) * 0.001;
+          pointerStrength += ((pointerActive ? 1 : 0) - pointerStrength) * 0.1;
+          currMx += (targetMx - currMx) * 0.16;
+          currMy += (targetMy - currMy) * 0.16;
+
+          const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+          const baseInk = isDark ? [244, 245, 248] : [17, 17, 20];
+          const accentRgb = isDark ? [46, 139, 255] : [0, 102, 255];
+
+          dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          dctx.clearRect(0, 0, cw, ch);
+
+          const cols = Math.floor((cw - 6) / spacing) + 1;
+          const rows = Math.floor((ch - 6) / spacing) + 1;
+
+          for (let r = 0; r < rows; r++) {
+            const by = 8 + r * spacing;
+            for (let c = 0; c < cols; c++) {
+              const bx = 8 + c * spacing;
+
+              const primary = Math.sin(c * 0.52 + r * 0.34 - t * 2.05);
+              const secondary = Math.cos(c * 0.24 - r * 0.42 - t * 1.35);
+              const wave = primary * 0.72 + secondary * 0.28;
+
+              let dx = wave * 1.1;
+              let dy = wave * 1.85;
+              let hoverBoost = 0;
+
+              if (pointerStrength > 0.01) {
+                const vx = bx - currMx;
+                const vy = by - currMy;
+                const dist = Math.hypot(vx, vy);
+                if (dist < influenceRadius && dist > 0.001) {
+                  const falloff = Math.pow(1 - dist / influenceRadius, 2) * pointerStrength;
+                  const ripple = Math.sin(dist * 0.14 - t * 5.2) * 0.35 + 1;
+                  dx += (vx / dist) * falloff * 5.4 * ripple;
+                  dy += (vy / dist) * falloff * 5.4 * ripple;
+                  hoverBoost = falloff;
+                }
+              }
+
+              const crest = (wave + 1) * 0.5;
+              const radius = 1.25 + crest * 0.45 + hoverBoost * 0.95;
+              const alpha = (isDark ? 0.14 : 0.11) + crest * 0.11 + hoverBoost * 0.46;
+              const mix = Math.min(1, crest * 0.28 + hoverBoost * 0.92);
+
+              const red = Math.round(baseInk[0] + (accentRgb[0] - baseInk[0]) * mix);
+              const green = Math.round(baseInk[1] + (accentRgb[1] - baseInk[1]) * mix);
+              const blue = Math.round(baseInk[2] + (accentRgb[2] - baseInk[2]) * mix);
+
+              dctx.beginPath();
+              dctx.arc(bx + dx, by + dy, radius, 0, Math.PI * 2);
+              dctx.fillStyle = `rgba(${red}, ${green}, ${blue}, ${alpha.toFixed(3)})`;
+              dctx.fill();
+            }
+          }
+        }
+        requestAnimationFrame(renderDotWave);
+      })(startTime);
+    }
+  }
+
+  /* ------------------------------------------------------------------------
      4. Magnetic Hover Effect on Buttons & Social Tiles
      ------------------------------------------------------------------------ */
   document.querySelectorAll('.magnetic').forEach(el => {
