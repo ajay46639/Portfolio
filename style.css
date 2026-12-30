@@ -891,6 +891,56 @@ body.site-ready .line-mask:nth-child(3) .line-rise {
   color: #FFFFFF;
 }
 
+.spot-drawer-head {
+  display: none;
+}
+
+.spot-drawer-panel,
+.spot-drawer-inner {
+  display: contents;
+}
+
+.spot-desktop-title {
+  display: block;
+}
+
+.projects-more-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 32px;
+}
+
+.projects-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  border: 1.5px solid var(--card-border);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--card-shadow);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, color 0.22s ease;
+}
+
+.projects-more-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.projects-more-btn svg {
+  transition: transform 0.25s ease;
+}
+
+.projects-more-btn.is-expanded svg {
+  transform: rotate(180deg);
+}
+
 .empty-state {
   grid-column: 1 / -1;
   text-align: center;
@@ -1357,6 +1407,123 @@ body.site-ready .line-mask:nth-child(3) .line-rise {
     grid-template-columns: 1fr;
   }
 
+  .projects-grid {
+    gap: 12px;
+  }
+
+  .spot-card {
+    border-radius: 18px;
+  }
+
+  .spot-card:hover {
+    transform: none;
+  }
+
+  .spot-drawer-head {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 15px 17px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .spot-drawer-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .spot-drawer-id {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--bg-alt);
+    border: 1px solid var(--line);
+    padding: 3px 8px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .spot-drawer-top h3 {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    flex: 1;
+    min-width: 0;
+  }
+
+  .spot-drawer-chevron {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--bg-alt);
+    border: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, color 0.25s ease;
+  }
+
+  .spot-card.is-open .spot-drawer-chevron {
+    transform: rotate(180deg);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .spot-drawer-preview {
+    font-size: 13.5px;
+    line-height: 1.48;
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .spot-card.is-open .spot-drawer-preview {
+    display: none;
+  }
+
+  .spot-drawer-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+  }
+
+  .spot-card.is-open .spot-drawer-panel {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .spot-drawer-inner {
+    display: block;
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  .spot-desktop-title {
+    display: none;
+  }
+
+  .spot-img {
+    border-top: 1px solid var(--card-border);
+  }
+
+  .spot-body {
+    padding: 16px 17px 18px;
+    gap: 14px;
+  }
+
+  .projects-more-wrap {
+    margin-top: 22px;
+  }
+
   .search-kbd {
     display: none;
   }
@@ -1372,7 +1539,7 @@ body.site-ready .line-mask:nth-child(3) .line-rise {
 
 @media (prefers-reduced-motion: reduce) {
 
-  *:not(.confetti-wrapper):not(.pop-emoji):not(.preloader):not(.preloader *):not(.line-rise):not(.digit-block),
+  *:not(.confetti-wrapper):not(.pop-emoji):not(.preloader):not(.preloader *):not(.line-rise):not(.digit-block):not(.spot-drawer-panel):not(.spot-drawer-chevron):not(.spot-card),
   *::before,
   *::after {
     animation-duration: 0.01ms !important;

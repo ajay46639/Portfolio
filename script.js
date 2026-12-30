@@ -105,6 +105,7 @@ const ICONS = {
   soundOn: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
   soundOff: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>',
   arrow: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11.5L11.5 4.5M5.5 4.5H11.5V10.5"/></svg>',
+  chevron: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>',
   github: '<svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0.5a7.5 7.5 0 0 0-2.37 14.62c.38.07.52-.16.52-.36v-1.28c-2.1.46-2.54-1.01-2.54-1.01-.34-.88-.84-1.11-.84-1.11-.69-.47.05-.46.05-.46.76.05 1.16.78 1.16.78.68 1.16 1.78.82 2.21.63.07-.49.26-.82.48-1.01-1.68-.19-3.44-.84-3.44-3.73 0-.82.3-1.5.78-2.02-.08-.19-.34-.96.07-2 0 0 .64-.2 2.09.78a7.2 7.2 0 0 1 3.8 0c1.45-.98 2.09-.78 2.09-.78.41 1.04.15 1.81.07 2 .49.52.78 1.2.78 2.02 0 2.9-1.77 3.54-3.45 3.72.27.23.51.69.51 1.39v2.06c0 .2.14.44.52.36A7.5 7.5 0 0 0 8 0.5Z"/></svg>'
 };
 
@@ -357,6 +358,22 @@ const SoundFX = (() => {
         gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
         osc.start(now);
         osc.stop(now + 0.055);
+      } else if (type === 'drawerOpen') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(380, now);
+        osc.frequency.exponentialRampToValueAtTime(620, now + 0.08);
+        gain.gain.setValueAtTime(0.042, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+        osc.start(now);
+        osc.stop(now + 0.11);
+      } else if (type === 'drawerClose') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(480, now);
+        osc.frequency.exponentialRampToValueAtTime(280, now + 0.07);
+        gain.gain.setValueAtTime(0.036, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
+        osc.start(now);
+        osc.stop(now + 0.09);
       } else if (type === 'success') {
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(523.25, now);
@@ -568,61 +585,179 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* ------------------------------------------------------------------------
-     5. Projects Showcase: Live Keyword Search + Spotlight Cards
+     5. Projects Showcase: Live Keyword Search + Limit/More + Mobile Drawers
      ------------------------------------------------------------------------ */
   const grid = document.getElementById('projectsGrid');
+  const moreWrap = document.getElementById('projectsMoreWrap');
   const searchInput = document.getElementById('projectSearch');
   const clearBtn = document.getElementById('clearSearch');
   const searchMeta = document.getElementById('searchMeta');
+  const mobileProjectsMQ = window.matchMedia('(max-width: 640px)');
+
+  let activeProjects = PROJECTS.slice();
+  let showAllProjects = false;
+  let openProjectKey = null;
+
+  function escapeProjectHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderMoreButton(totalCount, limit) {
+    if (!moreWrap) return;
+    moreWrap.innerHTML = '';
+    if (totalCount <= limit) return;
+
+    const remaining = totalCount - limit;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'projectsMoreBtn';
+    btn.className = `projects-more-btn${showAllProjects ? ' is-expanded' : ''}`;
+    btn.innerHTML = `
+      <span>${showAllProjects ? 'Show Less' : `More Projects (${remaining})`}</span>
+      ${ICONS.chevron}
+    `;
+    btn.addEventListener('click', () => {
+      SoundFX.play('click');
+      showAllProjects = !showAllProjects;
+      renderProjects();
+    });
+    moreWrap.appendChild(btn);
+  }
 
   function renderProjects() {
     const q = searchInput.value.trim().toLowerCase();
     clearBtn.classList.toggle('show', q.length > 0);
 
-    const filtered = PROJECTS.filter(p => {
+    const filtered = activeProjects.filter(p => {
       return !q || `${p.title} ${p.category} ${p.stack} ${p.summary} ${p.year}`.toLowerCase().includes(q);
     });
 
-    searchMeta.textContent = q
-      ? `Showing ${filtered.length} of ${PROJECTS.length} matching "${searchInput.value.trim()}"`
-      : `Showing ${filtered.length} project${filtered.length === 1 ? '' : 's'}`;
+    const isMobile = mobileProjectsMQ.matches;
+    const limit = isMobile ? 4 : 6;
+    const visible = (q || showAllProjects) ? filtered : filtered.slice(0, limit);
+
+    if (q) {
+      searchMeta.textContent = `Showing ${filtered.length} of ${activeProjects.length} matching "${searchInput.value.trim()}"`;
+    } else if (filtered.length > limit && !showAllProjects) {
+      searchMeta.textContent = `Showing ${visible.length} of ${filtered.length} projects`;
+    } else {
+      searchMeta.textContent = `Showing ${filtered.length} project${filtered.length === 1 ? '' : 's'}`;
+    }
 
     grid.innerHTML = '';
     if (!filtered.length) {
-      grid.innerHTML = '<div class="empty-state">No projects matched your search. Try keywords like <strong>React</strong>, <strong>Kotlin</strong>, <strong>FastAPI</strong>, or clear the filter.</div>';
+      grid.innerHTML = '<div class="empty-state">No projects matched your search. Try keywords like <strong>React</strong>, <strong>Kotlin</strong>, <strong>FastAPI</strong>, or clear the search.</div>';
+      if (moreWrap) moreWrap.innerHTML = '';
       return;
     }
 
-    filtered.forEach((p, idx) => {
+    visible.forEach((p, idx) => {
+      const displayId = p.id || String(idx + 1).padStart(2, '0');
+      const projectKey = `${displayId}-${p.title}`;
+      const isOpen = isMobile && openProjectKey === projectKey;
+
       const card = document.createElement('article');
-      card.className = 'spot-card';
-      card.style.animationDelay = `${idx * 55}ms`;
+      card.className = `spot-card${isOpen ? ' is-open' : ''}`;
+      card.style.animationDelay = `${Math.min(idx, 6) * 55}ms`;
       card.innerHTML = `
-        <div class="spot-img">
-          <img src="${p.image}" alt="${p.title}" loading="lazy" />
-          <span class="spot-badge">${p.id} · ${p.category}</span>
-        </div>
-        <div class="spot-body">
-          <div>
-            <h3>${p.title}</h3>
-            <p>${p.summary}</p>
-            <div class="spot-stack">${p.stack}</div>
+        <div class="spot-drawer-head" role="button" tabindex="0" aria-expanded="${isOpen ? 'true' : 'false'}">
+          <div class="spot-drawer-top">
+            <span class="spot-drawer-id">${escapeProjectHtml(displayId)}</span>
+            <h3>${escapeProjectHtml(p.title)}</h3>
+            <span class="spot-drawer-chevron" aria-hidden="true">${ICONS.chevron}</span>
           </div>
-          <div class="spot-links">
-            <a class="live" href="${p.liveUrl}" target="_blank" rel="noopener noreferrer">Live ${ICONS.arrow}</a>
-            <a href="${p.repoUrl}" target="_blank" rel="noopener noreferrer">${ICONS.github} GitHub</a>
+          <p class="spot-drawer-preview">${escapeProjectHtml(p.summary)}</p>
+        </div>
+        <div class="spot-drawer-panel">
+          <div class="spot-drawer-inner">
+            <div class="spot-img">
+              <img src="${escapeProjectHtml(p.image || 'assets/projects/quickdrop.svg')}" alt="${escapeProjectHtml(p.title)}" loading="lazy" />
+              <span class="spot-badge">${escapeProjectHtml(displayId)} · ${escapeProjectHtml(p.category || 'Project')}</span>
+            </div>
+            <div class="spot-body">
+              <div>
+                <h3 class="spot-desktop-title">${escapeProjectHtml(p.title)}</h3>
+                <p>${escapeProjectHtml(p.summary)}</p>
+                <div class="spot-stack">${escapeProjectHtml(p.stack)}</div>
+              </div>
+              <div class="spot-links">
+                ${p.liveUrl ? `<a class="live" href="${escapeProjectHtml(p.liveUrl)}" target="_blank" rel="noopener noreferrer">Live ${ICONS.arrow}</a>` : ''}
+                ${p.repoUrl ? `<a href="${escapeProjectHtml(p.repoUrl)}" target="_blank" rel="noopener noreferrer">${ICONS.github} GitHub</a>` : ''}
+              </div>
+            </div>
           </div>
         </div>
       `;
+
+      const drawerHead = card.querySelector('.spot-drawer-head');
+      const toggleDrawer = () => {
+        if (!mobileProjectsMQ.matches) return;
+        const willOpen = !card.classList.contains('is-open');
+        grid.querySelectorAll('.spot-card.is-open').forEach(other => {
+          if (other !== card) {
+            other.classList.remove('is-open');
+            other.querySelector('.spot-drawer-head')?.setAttribute('aria-expanded', 'false');
+          }
+        });
+        card.classList.toggle('is-open', willOpen);
+        drawerHead?.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        openProjectKey = willOpen ? projectKey : null;
+        SoundFX.play(willOpen ? 'drawerOpen' : 'drawerClose');
+        if (willOpen) {
+          setTimeout(() => {
+            const top = card.getBoundingClientRect().top;
+            if (top < 74 || top > window.innerHeight * 0.65) {
+              smoothScrollTo(card.getBoundingClientRect().top + window.scrollY - 80);
+            }
+          }, 180);
+        }
+      };
+
+      drawerHead?.addEventListener('click', toggleDrawer);
+      drawerHead?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleDrawer();
+        }
+      });
+
+      card.querySelectorAll('.spot-links a').forEach(a => {
+        a.addEventListener('click', () => SoundFX.play('click'));
+      });
+
       card.addEventListener('mousemove', (e) => {
+        if (mobileProjectsMQ.matches) return;
         const r = card.getBoundingClientRect();
         card.style.setProperty('--mx', `${e.clientX - r.left}px`);
         card.style.setProperty('--my', `${e.clientY - r.top}px`);
       });
-      card.addEventListener('mouseenter', () => SoundFX.play('hover'));
+      card.addEventListener('mouseenter', () => {
+        if (!mobileProjectsMQ.matches) SoundFX.play('hover');
+      });
       grid.appendChild(card);
     });
+
+    if (q) {
+      if (moreWrap) moreWrap.innerHTML = '';
+    } else {
+      renderMoreButton(filtered.length, limit);
+    }
   }
+
+  window.__AP_SET_PROJECTS__ = (list) => {
+    if (!Array.isArray(list)) return;
+    activeProjects = list;
+    renderProjects();
+  };
+
+  mobileProjectsMQ.addEventListener('change', () => {
+    if (!mobileProjectsMQ.matches) openProjectKey = null;
+    renderProjects();
+  });
 
   searchInput.addEventListener('input', renderProjects);
   clearBtn.addEventListener('click', () => {

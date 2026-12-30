@@ -228,70 +228,8 @@
     }
 
     if (Array.isArray(data.projects)) {
-      const projects = data.projects;
-      const grid = document.getElementById('projectsGrid');
-      const searchInput = document.getElementById('projectSearch');
-      const clearBtn = document.getElementById('clearSearch');
-      const searchMeta = document.getElementById('searchMeta');
-
-      if (grid && searchInput && clearBtn && searchMeta) {
-        function renderSyncedProjects() {
-          const q = searchInput.value.trim().toLowerCase();
-          clearBtn.classList.toggle('show', q.length > 0);
-
-          const filtered = projects.filter(p => {
-            return !q || `${p.title} ${p.category} ${p.stack} ${p.summary} ${p.year}`.toLowerCase().includes(q);
-          });
-
-          searchMeta.textContent = q
-            ? `Showing ${filtered.length} of ${projects.length} matching "${searchInput.value.trim()}"`
-            : `Showing ${filtered.length} project${filtered.length === 1 ? '' : 's'}`;
-
-          grid.innerHTML = '';
-          if (!filtered.length) {
-            grid.innerHTML = '<div class="empty-state">No projects matched your search. Try keywords like <strong>React</strong>, <strong>Kotlin</strong>, <strong>FastAPI</strong>, or clear the filter.</div>';
-            return;
-          }
-
-          filtered.forEach((p, idx) => {
-            const displayId = p.id || String(idx + 1).padStart(2, '0');
-            const card = document.createElement('article');
-            card.className = 'spot-card';
-            card.style.animationDelay = `${idx * 55}ms`;
-            card.innerHTML = `
-              <div class="spot-img">
-                <img src="${escapeHtml(p.image || 'assets/projects/quickdrop.svg')}" alt="${escapeHtml(p.title)}" loading="lazy" />
-                <span class="spot-badge">${escapeHtml(displayId)} · ${escapeHtml(p.category || 'Project')}</span>
-              </div>
-              <div class="spot-body">
-                <div>
-                  <h3>${escapeHtml(p.title)}</h3>
-                  <p>${escapeHtml(p.summary)}</p>
-                  <div class="spot-stack">${escapeHtml(p.stack)}</div>
-                </div>
-                <div class="spot-links">
-                  ${p.liveUrl ? `<a class="live" href="${escapeHtml(p.liveUrl)}" target="_blank" rel="noopener noreferrer">Live ${CMS_ICONS.arrow}</a>` : ''}
-                  ${p.repoUrl ? `<a href="${escapeHtml(p.repoUrl)}" target="_blank" rel="noopener noreferrer">${CMS_ICONS.github} GitHub</a>` : ''}
-                </div>
-              </div>
-            `;
-            card.addEventListener('mousemove', (e) => {
-              const r = card.getBoundingClientRect();
-              card.style.setProperty('--mx', `${e.clientX - r.left}px`);
-              card.style.setProperty('--my', `${e.clientY - r.top}px`);
-            });
-            grid.appendChild(card);
-          });
-        }
-
-        // Attach after script.js so data.json state stays authoritative on search/clear
-        searchInput.addEventListener('input', renderSyncedProjects);
-        clearBtn.addEventListener('click', () => {
-          searchInput.value = '';
-          renderSyncedProjects();
-        });
-
-        renderSyncedProjects();
+      if (typeof window.__AP_SET_PROJECTS__ === 'function') {
+        window.__AP_SET_PROJECTS__(data.projects);
       }
     }
 
