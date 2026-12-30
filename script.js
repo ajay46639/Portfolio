@@ -637,8 +637,8 @@ document.addEventListener('DOMContentLoaded', () => {
       }, { threshold: 0.02 });
       heroVisObs.observe(heroEl);
 
-      const spacing = 14;
-      const influenceRadius = 90;
+      const spacing = 18;
+      const influenceRadius = 115;
       const startTime = performance.now();
 
       (function renderDotWave(now) {
@@ -655,20 +655,20 @@ document.addEventListener('DOMContentLoaded', () => {
           dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           dctx.clearRect(0, 0, cw, ch);
 
-          const cols = Math.floor((cw - 6) / spacing) + 1;
-          const rows = Math.floor((ch - 6) / spacing) + 1;
+          const cols = Math.floor((cw - 8) / spacing) + 1;
+          const rows = Math.floor((ch - 8) / spacing) + 1;
 
           for (let r = 0; r < rows; r++) {
-            const by = 8 + r * spacing;
+            const by = 10 + r * spacing;
             for (let c = 0; c < cols; c++) {
-              const bx = 8 + c * spacing;
+              const bx = 10 + c * spacing;
 
-              const primary = Math.sin(c * 0.52 + r * 0.34 - t * 2.05);
-              const secondary = Math.cos(c * 0.24 - r * 0.42 - t * 1.35);
+              const primary = Math.sin(c * 0.42 + r * 0.28 - t * 2.0);
+              const secondary = Math.cos(c * 0.22 - r * 0.36 - t * 1.3);
               const wave = primary * 0.72 + secondary * 0.28;
 
-              let dx = wave * 1.1;
-              let dy = wave * 1.85;
+              let dx = wave * 1.35;
+              let dy = wave * 2.15;
               let hoverBoost = 0;
 
               if (pointerStrength > 0.01) {
@@ -677,16 +677,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 const dist = Math.hypot(vx, vy);
                 if (dist < influenceRadius && dist > 0.001) {
                   const falloff = Math.pow(1 - dist / influenceRadius, 2) * pointerStrength;
-                  const ripple = Math.sin(dist * 0.14 - t * 5.2) * 0.35 + 1;
-                  dx += (vx / dist) * falloff * 5.4 * ripple;
-                  dy += (vy / dist) * falloff * 5.4 * ripple;
+                  const ripple = Math.sin(dist * 0.12 - t * 5.2) * 0.35 + 1;
+                  dx += (vx / dist) * falloff * 6.2 * ripple;
+                  dy += (vy / dist) * falloff * 6.2 * ripple;
                   hoverBoost = falloff;
                 }
               }
 
               const crest = (wave + 1) * 0.5;
-              const radius = 1.25 + crest * 0.45 + hoverBoost * 0.95;
-              const alpha = (isDark ? 0.14 : 0.11) + crest * 0.11 + hoverBoost * 0.46;
+              const radius = 1.2 + crest * 0.5 + hoverBoost * 1.05;
+              const alpha = (isDark ? 0.11 : 0.09) + crest * 0.11 + hoverBoost * 0.48;
               const mix = Math.min(1, crest * 0.28 + hoverBoost * 0.92);
 
               const red = Math.round(baseInk[0] + (accentRgb[0] - baseInk[0]) * mix);
@@ -870,14 +870,28 @@ document.addEventListener('DOMContentLoaded', () => {
         a.addEventListener('click', () => SoundFX.play('click'));
       });
 
+      card.addEventListener('animationend', () => {
+        card.classList.add('is-revealed');
+      }, { once: true });
+
       card.addEventListener('mousemove', (e) => {
         if (mobileProjectsMQ.matches) return;
         const r = card.getBoundingClientRect();
-        card.style.setProperty('--mx', `${e.clientX - r.left}px`);
-        card.style.setProperty('--my', `${e.clientY - r.top}px`);
+        const px = e.clientX - r.left;
+        const py = e.clientY - r.top;
+        const nx = (px / r.width) - 0.5;
+        const ny = (py / r.height) - 0.5;
+        card.style.setProperty('--mx', `${px}px`);
+        card.style.setProperty('--my', `${py}px`);
+        card.style.setProperty('--rx', `${(-ny * 5.5).toFixed(2)}deg`);
+        card.style.setProperty('--ry', `${(nx * 6.5).toFixed(2)}deg`);
       });
       card.addEventListener('mouseenter', () => {
         if (!mobileProjectsMQ.matches) SoundFX.play('hover');
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.setProperty('--rx', '0deg');
+        card.style.setProperty('--ry', '0deg');
       });
       grid.appendChild(card);
     });
