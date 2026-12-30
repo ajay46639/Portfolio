@@ -550,17 +550,21 @@ document.addEventListener('DOMContentLoaded', () => {
     lastFrameTime = now;
 
     if (heroImg && !prefersReducedMotion) {
-      const imgEase = 1 - Math.exp(-dt * 2.2);
-      const dx = targetPx - currPx;
-      const dy = targetPy - currPy;
-      if (Math.abs(dx) > 0.005 || Math.abs(dy) > 0.005) {
-        currPx += dx * imgEase;
-        currPy += dy * imgEase;
-        heroImg.style.transform = `scale(1.05) translate3d(${currPx.toFixed(3)}px, ${currPy.toFixed(3)}px, 0)`;
-      } else if (currPx !== targetPx || currPy !== targetPy) {
-        currPx = targetPx;
-        currPy = targetPy;
-        heroImg.style.transform = `scale(1.05) translate3d(${currPx.toFixed(3)}px, ${currPy.toFixed(3)}px, 0)`;
+      if (window.matchMedia('(max-width: 860px)').matches) {
+        if (heroImg.style.transform) heroImg.style.transform = '';
+      } else {
+        const imgEase = 1 - Math.exp(-dt * 2.2);
+        const dx = targetPx - currPx;
+        const dy = targetPy - currPy;
+        if (Math.abs(dx) > 0.005 || Math.abs(dy) > 0.005) {
+          currPx += dx * imgEase;
+          currPy += dy * imgEase;
+          heroImg.style.transform = `scale(1.05) translate3d(${currPx.toFixed(3)}px, ${currPy.toFixed(3)}px, 0)`;
+        } else if (currPx !== targetPx || currPy !== targetPy) {
+          currPx = targetPx;
+          currPy = targetPy;
+          heroImg.style.transform = `scale(1.05) translate3d(${currPx.toFixed(3)}px, ${currPy.toFixed(3)}px, 0)`;
+        }
       }
     }
 
@@ -666,7 +670,6 @@ document.addEventListener('DOMContentLoaded', () => {
       card.innerHTML = `
         <div class="spot-drawer-head" role="button" tabindex="0" aria-expanded="${isOpen ? 'true' : 'false'}">
           <div class="spot-drawer-top">
-            <span class="spot-drawer-id">${escapeProjectHtml(displayId)}</span>
             <h3>${escapeProjectHtml(p.title)}</h3>
             <span class="spot-drawer-chevron" aria-hidden="true">${ICONS.chevron}</span>
           </div>
@@ -676,7 +679,6 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="spot-drawer-inner">
             <div class="spot-img">
               <img src="${escapeProjectHtml(p.image || 'assets/projects/quickdrop.svg')}" alt="${escapeProjectHtml(p.title)}" loading="lazy" />
-              <span class="spot-badge">${escapeProjectHtml(displayId)} · ${escapeProjectHtml(p.category || 'Project')}</span>
             </div>
             <div class="spot-body">
               <div>
@@ -947,6 +949,16 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }, { threshold: 0.1 });
   document.querySelectorAll('.sr').forEach(el => revObs.observe(el));
+
+  const socialGrid = document.querySelector('.social-icon-grid');
+  if (socialGrid) {
+    const socialObs = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        socialGrid.classList.toggle('icons-in-view', entry.isIntersecting);
+      });
+    }, { threshold: 0.25 });
+    socialObs.observe(socialGrid);
+  }
 
   function celebrateSend(btn, card) {
     if (btn) {
