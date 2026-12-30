@@ -404,9 +404,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const setTxt = (sel, val) => { const el = document.querySelector(sel); if (el && val) el.textContent = val; };
   const setHref = (sel, val) => { const el = document.querySelector(sel); if (el && val) el.href = val; };
   setTxt('.brand-text', SITE_CONFIG.brandName);
-  setTxt('.hero-eyebrow span:last-child', SITE_CONFIG.eyebrow);
   setTxt('.hero-sub', SITE_CONFIG.bio);
-  setTxt('.hero-footnote', SITE_CONFIG.locationLine);
   document.querySelectorAll('a[href="assets/resume-ajay.pdf"], a[href="assets/resume.pdf"]').forEach(a => a.href = SITE_CONFIG.resumeUrl);
   const cForm = document.getElementById('contactForm');
   if (cForm) cForm.action = SITE_CONFIG.formspreeUrl;

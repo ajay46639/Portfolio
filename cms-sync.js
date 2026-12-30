@@ -168,11 +168,6 @@
 
     // 3. Hero section
     if (data.hero) {
-      if (data.hero.eyebrow) {
-        const eyebrowSpan = document.querySelector('.hero-eyebrow span:last-child');
-        if (eyebrowSpan) eyebrowSpan.textContent = data.hero.eyebrow;
-      }
-
       if (data.hero.portrait) {
         const portraitImg = document.querySelector('.hero-portrait-img');
         if (portraitImg && portraitImg.getAttribute('src') !== data.hero.portrait) {
@@ -222,17 +217,10 @@
           if (sp && data.hero.secondaryCta.label) sp.textContent = data.hero.secondaryCta.label;
         }
       }
-
-      if (data.hero.locationLine) {
-        const footEl = document.querySelector('.hero-footnote');
-        if (footEl) footEl.textContent = data.hero.locationLine;
-      }
     }
 
     // 4. Projects section heading, filters, search, and grid
     if (data.projectsSection) {
-      const pe = document.querySelector('.projects-section .section-eyebrow');
-      if (pe && data.projectsSection.eyebrow) pe.textContent = data.projectsSection.eyebrow;
       const pt = document.querySelector('.projects-section .section-title');
       if (pt && data.projectsSection.title) pt.textContent = data.projectsSection.title;
       const ps = document.getElementById('projectSearch');
@@ -337,8 +325,6 @@
 
     // 5. Contact section & social icon tiles
     if (data.contact) {
-      const ce = document.querySelector('.contact-left .section-eyebrow');
-      if (ce && data.contact.eyebrow) ce.textContent = data.contact.eyebrow;
       const ct = document.querySelector('.contact-title');
       if (ct && data.contact.title) ct.textContent = data.contact.title;
       const cd = document.querySelector('.contact-desc');
