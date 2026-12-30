@@ -25,19 +25,19 @@
     "eyebrow": "AJAY PRAJAPATI · FULL-STACK & MOBILE BUILDER",
     "headlineLines": [
       {
-        "text": "Engineering",
+        "text": "Built because",
         "accent": false
       },
       {
-        "text": "interfaces with",
+        "text": "wondering wasn't",
         "accent": false
       },
       {
-        "text": "momentum.",
+        "text": "enough.",
         "accent": true
       }
     ],
-    "bio": "Building fast web platforms, 3D geometry simulators, and synchronized local-network apps — crafted with clean architecture and tactile motion.",
+    "bio": "\"A static page can't hold a mind that keeps changing—this space is a snapshot of what gets built along the way.\"",
     "portrait": "assets/profile.jpg",
     "primaryCta": {
       "label": "Explore Projects",

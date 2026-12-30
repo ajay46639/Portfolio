@@ -11,7 +11,7 @@ const SITE_CONFIG = {
   brandName: "APCREATIONZ",
   fullName: "Ajay Prajapati",
   eyebrow: "AJAY PRAJAPATI · FULL-STACK & MOBILE BUILDER",
-  bio: "Building fast web platforms, 3D geometry simulators, and synchronized local-network apps — crafted with clean architecture and tactile motion.",
+  bio: "\"A static page can't hold a mind that keeps changing—this space is a snapshot of what gets built along the way.\"",
   locationLine: "Based in Indore, India · B.Tech CSE (Data Science)",
   resumeUrl: "assets/resume-ajay.pdf",
   formspreeUrl: "https://formspree.io/f/xzdwkqvg",
