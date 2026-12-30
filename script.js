@@ -601,6 +601,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let activeProjects = PROJECTS.slice();
   let showAllProjects = false;
   let openProjectKey = null;
+  let lastDrawerOpenAt = 0;
 
   function escapeProjectHtml(str) {
     return String(str ?? '')
@@ -670,7 +671,10 @@ document.addEventListener('DOMContentLoaded', () => {
       card.innerHTML = `
         <div class="spot-drawer-head" role="button" tabindex="0" aria-expanded="${isOpen ? 'true' : 'false'}">
           <div class="spot-drawer-top">
-            <h3>${escapeProjectHtml(p.title)}</h3>
+            <span class="spot-drawer-title-badge">
+              <span class="spot-drawer-id">${escapeProjectHtml(displayId)}</span>
+              <h3>${escapeProjectHtml(p.title)}</h3>
+            </span>
             <span class="spot-drawer-chevron" aria-hidden="true">${ICONS.chevron}</span>
           </div>
           <p class="spot-drawer-preview">${escapeProjectHtml(p.summary)}</p>
@@ -710,6 +714,7 @@ document.addEventListener('DOMContentLoaded', () => {
         openProjectKey = willOpen ? projectKey : null;
         SoundFX.play(willOpen ? 'drawerOpen' : 'drawerClose');
         if (willOpen) {
+          lastDrawerOpenAt = performance.now();
           setTimeout(() => {
             const top = card.getBoundingClientRect().top;
             if (top < 74 || top > window.innerHeight * 0.65) {
@@ -760,6 +765,19 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!mobileProjectsMQ.matches) openProjectKey = null;
     renderProjects();
   });
+
+  window.addEventListener('scroll', () => {
+    if (!mobileProjectsMQ.matches || !openProjectKey) return;
+    if (performance.now() - lastDrawerOpenAt < 600) return;
+    const openCard = grid.querySelector('.spot-card.is-open');
+    if (!openCard) return;
+    const r = openCard.getBoundingClientRect();
+    if (r.bottom < 74 || r.top > window.innerHeight - 16) {
+      openCard.classList.remove('is-open');
+      openCard.querySelector('.spot-drawer-head')?.setAttribute('aria-expanded', 'false');
+      openProjectKey = null;
+    }
+  }, { passive: true });
 
   searchInput.addEventListener('input', renderProjects);
   clearBtn.addEventListener('click', () => {
