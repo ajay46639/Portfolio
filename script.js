@@ -568,22 +568,19 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* ------------------------------------------------------------------------
-     5. Projects Showcase: Live Keyword Search + Category Filters + Spotlight
+     5. Projects Showcase: Live Keyword Search + Spotlight Cards
      ------------------------------------------------------------------------ */
   const grid = document.getElementById('projectsGrid');
   const searchInput = document.getElementById('projectSearch');
   const clearBtn = document.getElementById('clearSearch');
   const searchMeta = document.getElementById('searchMeta');
-  let activeCategory = 'All';
 
   function renderProjects() {
     const q = searchInput.value.trim().toLowerCase();
     clearBtn.classList.toggle('show', q.length > 0);
 
     const filtered = PROJECTS.filter(p => {
-      const catOk = activeCategory === 'All' || p.category === activeCategory;
-      const qOk = !q || `${p.title} ${p.category} ${p.stack} ${p.summary} ${p.year}`.toLowerCase().includes(q);
-      return catOk && qOk;
+      return !q || `${p.title} ${p.category} ${p.stack} ${p.summary} ${p.year}`.toLowerCase().includes(q);
     });
 
     searchMeta.textContent = q
@@ -633,16 +630,6 @@ document.addEventListener('DOMContentLoaded', () => {
     SoundFX.play('click');
     renderProjects();
     searchInput.focus();
-  });
-
-  document.querySelectorAll('.filter-pill').forEach(btn => {
-    btn.addEventListener('click', () => {
-      SoundFX.play('click');
-      document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      activeCategory = btn.dataset.cat;
-      renderProjects();
-    });
   });
 
   window.addEventListener('keydown', (e) => {

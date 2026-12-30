@@ -230,45 +230,17 @@
     if (Array.isArray(data.projects)) {
       const projects = data.projects;
       const grid = document.getElementById('projectsGrid');
-      const filterWrap = document.getElementById('categoryFilters');
       const searchInput = document.getElementById('projectSearch');
       const clearBtn = document.getElementById('clearSearch');
       const searchMeta = document.getElementById('searchMeta');
 
       if (grid && searchInput && clearBtn && searchMeta) {
-        let activeCategory = 'All';
-
-        if (filterWrap) {
-          const categories = ['All', ...new Set(projects.map(p => String(p.category || '').trim()).filter(Boolean))];
-          const existingCats = Array.from(filterWrap.querySelectorAll('.filter-pill')).map(b => b.dataset.cat);
-          const catsChanged =
-            existingCats.length !== categories.length ||
-            categories.some((c, idx) => existingCats[idx] !== c);
-
-          if (catsChanged) {
-            filterWrap.innerHTML = categories
-              .map(cat => `<button class="filter-pill${cat === activeCategory ? ' active' : ''}" data-cat="${escapeHtml(cat)}" type="button">${escapeHtml(cat)}</button>`)
-              .join('');
-          }
-
-          filterWrap.addEventListener('click', (e) => {
-            const btn = e.target.closest('.filter-pill');
-            if (!btn) return;
-            filterWrap.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            activeCategory = btn.dataset.cat || 'All';
-            renderSyncedProjects();
-          });
-        }
-
         function renderSyncedProjects() {
           const q = searchInput.value.trim().toLowerCase();
           clearBtn.classList.toggle('show', q.length > 0);
 
           const filtered = projects.filter(p => {
-            const catOk = activeCategory === 'All' || p.category === activeCategory;
-            const qOk = !q || `${p.title} ${p.category} ${p.stack} ${p.summary} ${p.year}`.toLowerCase().includes(q);
-            return catOk && qOk;
+            return !q || `${p.title} ${p.category} ${p.stack} ${p.summary} ${p.year}`.toLowerCase().includes(q);
           });
 
           searchMeta.textContent = q
