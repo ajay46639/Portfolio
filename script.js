@@ -592,6 +592,24 @@ document.addEventListener('DOMContentLoaded', () => {
       let targetMy = -999;
       let currMx = -999;
       let currMy = -999;
+      let avoidBoxes = [];
+
+      const updateAvoidBoxes = (wrapRect) => {
+        const targets = heroEl.querySelectorAll('.hero-headline, .hero-sub, .hero-actions');
+        const padX = 28;
+        const padY = 20;
+        avoidBoxes = [];
+        targets.forEach((el) => {
+          const er = el.getBoundingClientRect();
+          if (er.width <= 0 || er.height <= 0) return;
+          avoidBoxes.push({
+            left: er.left - wrapRect.left - padX,
+            top: er.top - wrapRect.top - padY,
+            right: er.right - wrapRect.left + padX,
+            bottom: er.bottom - wrapRect.top + padY
+          });
+        });
+      };
 
       const sizeDotCanvas = () => {
         const rect = dotMatrixWrap.getBoundingClientRect();
@@ -600,12 +618,18 @@ document.addEventListener('DOMContentLoaded', () => {
         ch = Math.max(1, rect.height);
         dotCanvas.width = Math.round(cw * dpr);
         dotCanvas.height = Math.round(ch * dpr);
+        updateAvoidBoxes(rect);
       };
 
       sizeDotCanvas();
       window.addEventListener('resize', sizeDotCanvas, { passive: true });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(sizeDotCanvas);
+      }
       if (typeof ResizeObserver === 'function') {
         new ResizeObserver(sizeDotCanvas).observe(dotMatrixWrap);
+        const heroCopyEl = heroEl.querySelector('.hero-copy');
+        if (heroCopyEl) new ResizeObserver(sizeDotCanvas).observe(heroCopyEl);
       }
 
       const updatePointer = (clientX, clientY) => {
@@ -639,6 +663,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const spacing = 18;
       const influenceRadius = 115;
+      const feather = 44;
       const startTime = performance.now();
 
       (function renderDotWave(now) {
@@ -651,6 +676,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
           const baseInk = isDark ? [244, 245, 248] : [17, 17, 20];
           const accentRgb = isDark ? [46, 139, 255] : [0, 102, 255];
+          const isMobileHero = window.innerWidth <= 860;
 
           dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           dctx.clearRect(0, 0, cw, ch);
@@ -662,6 +688,28 @@ document.addEventListener('DOMContentLoaded', () => {
             const by = 10 + r * spacing;
             for (let c = 0; c < cols; c++) {
               const bx = 10 + c * spacing;
+
+              let clearMask = 1;
+              for (let b = 0; b < avoidBoxes.length; b++) {
+                const box = avoidBoxes[b];
+                const dxB = bx < box.left ? box.left - bx : (bx > box.right ? bx - box.right : 0);
+                const dyB = by < box.top ? box.top - by : (by > box.bottom ? by - box.bottom : 0);
+                const distB = Math.hypot(dxB, dyB);
+                if (distB < feather) {
+                  const u = distB / feather;
+                  const f = u * u * (3 - 2 * u);
+                  if (f < clearMask) clearMask = f;
+                }
+                if (clearMask <= 0.01) break;
+              }
+              if (clearMask <= 0.01) continue;
+
+              if (isMobileHero) {
+                const yRatio = by / ch;
+                const edgeFade = Math.min(1, yRatio / 0.16) * Math.min(1, (1 - yRatio) / 0.24);
+                clearMask *= Math.max(0, edgeFade);
+                if (clearMask <= 0.01) continue;
+              }
 
               const primary = Math.sin(c * 0.42 + r * 0.28 - t * 2.0);
               const secondary = Math.cos(c * 0.22 - r * 0.36 - t * 1.3);
@@ -686,7 +734,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
               const crest = (wave + 1) * 0.5;
               const radius = 1.2 + crest * 0.5 + hoverBoost * 1.05;
-              const alpha = (isDark ? 0.11 : 0.09) + crest * 0.11 + hoverBoost * 0.48;
+              const alpha = ((isDark ? 0.11 : 0.09) + crest * 0.11 + hoverBoost * 0.48) * clearMask;
               const mix = Math.min(1, crest * 0.28 + hoverBoost * 0.92);
 
               const red = Math.round(baseInk[0] + (accentRgb[0] - baseInk[0]) * mix);

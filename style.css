@@ -830,20 +830,6 @@ body.site-ready .line-mask:nth-child(3) .line-rise {
   border-bottom: 1px solid var(--card-border);
 }
 
-.spot-img::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.38) 48%, transparent 74%);
-  transform: translateX(-140%);
-  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.spot-card:hover .spot-img::after {
-  transform: translateX(140%);
-}
-
 .spot-img img {
   width: 100%;
   height: 100%;
@@ -1451,10 +1437,11 @@ body.site-ready .line-mask:nth-child(3) .line-rise {
   }
 
   .hero-dot-matrix {
-    width: 100%;
-    height: 100%;
-    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 1) 52%, transparent 96%);
-    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 1) 52%, transparent 96%);
+    top: 5%;
+    width: clamp(82px, 24vw, 114px);
+    height: 64%;
+    mask-image: linear-gradient(to right, rgba(0, 0, 0, 1) 14%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 1) 14%, transparent 100%);
   }
 
   .hero-content {
@@ -1786,10 +1773,6 @@ body.site-ready .line-mask:nth-child(3) .line-rise {
     border: none;
   }
 
-  .spot-card:hover .spot-img::after {
-    transform: translateX(-140%);
-  }
-
   .spot-body {
     padding: 16px 17px 18px;
     gap: 14px;
@@ -1816,7 +1799,7 @@ body.site-ready .line-mask:nth-child(3) .line-rise {
 
   *:not(.confetti-wrapper):not(.pop-emoji):not(.preloader):not(.preloader *):not(.line-rise):not(.digit-block):not(.spot-drawer-panel):not(.spot-drawer-chevron):not(.spot-card):not(.spot-card *):not(.spot-drawer-title-badge):not(.jump-char):not(.social-tile),
   *:not(.spot-card)::before,
-  *:not(.spot-img)::after {
+  *::after {
     animation-duration: 0.01ms !important;
     animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
