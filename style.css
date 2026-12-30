@@ -491,15 +491,15 @@ body {
   position: absolute;
   left: 0;
   top: 0;
-  width: min(62vw, 820px);
+  width: min(72vw, 1020px);
   height: 100%;
   z-index: 2;
   background-image: radial-gradient(var(--ink) 1.5px, transparent 1.5px);
   background-size: 18px 18px;
   opacity: 0.14;
   pointer-events: none;
-  mask-image: radial-gradient(ellipse 90% 88% at 22% 48%, rgba(0, 0, 0, 1) 42%, transparent 96%);
-  -webkit-mask-image: radial-gradient(ellipse 90% 88% at 22% 48%, rgba(0, 0, 0, 1) 42%, transparent 96%);
+  mask-image: linear-gradient(to right, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.92) 72%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.92) 72%, transparent 100%);
 }
 
 .hero-dot-matrix.has-dot-canvas {

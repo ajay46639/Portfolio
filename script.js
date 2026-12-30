@@ -595,11 +595,22 @@ document.addEventListener('DOMContentLoaded', () => {
       let avoidBoxes = [];
 
       const updateAvoidBoxes = (wrapRect) => {
-        const targets = heroEl.querySelectorAll('.hero-headline, .hero-sub, .hero-actions');
-        const padX = 28;
-        const padY = 20;
+        const padX = 24;
+        const padY = 18;
         avoidBoxes = [];
-        targets.forEach((el) => {
+        heroEl.querySelectorAll('.line-mask').forEach((maskEl) => {
+          const mr = maskEl.getBoundingClientRect();
+          const riseEl = maskEl.querySelector('.line-rise');
+          const lr = riseEl ? riseEl.getBoundingClientRect() : mr;
+          if (mr.height <= 0 || lr.width <= 0) return;
+          avoidBoxes.push({
+            left: mr.left - wrapRect.left - padX,
+            top: mr.top - wrapRect.top - padY,
+            right: mr.left + lr.width - wrapRect.left + padX,
+            bottom: mr.bottom - wrapRect.top + padY
+          });
+        });
+        heroEl.querySelectorAll('.hero-sub, .hero-actions > a').forEach((el) => {
           const er = el.getBoundingClientRect();
           if (er.width <= 0 || er.height <= 0) return;
           avoidBoxes.push({
